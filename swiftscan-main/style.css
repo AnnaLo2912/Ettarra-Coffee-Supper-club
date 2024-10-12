@@ -1,0 +1,121 @@
+/* Global Styles */
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: #f8f9fa;
+}
+
+header {
+    background-color: #6b4f4f;
+    color: white;
+    padding: 1rem;
+    text-align: center;
+}
+
+header h1 {
+    margin: 0;
+}
+
+nav ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+}
+
+nav ul li {
+    display: inline;
+}
+
+nav ul li a {
+    color: white;
+    text-decoration: none;
+}
+
+footer {
+    background-color: #6b4f4f;
+    color: white;
+    text-align: center;
+    padding: 1rem;
+    position: absolute;
+    width: 100%;
+    bottom: 0;
+}
+
+/* Home Page */
+.intro {
+    text-align: center;
+    padding: 2rem;
+}
+
+/* Events Page */
+.events {
+    padding: 2rem;
+    text-align: center;
+}
+
+.events .event {
+    background-color: white;
+    margin: 1rem auto;
+    padding: 1rem;
+    border-radius: 5px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    max-width: 600px;
+}
+
+.events .event h3 {
+    margin-top: 0;
+}
+
+.events .event button {
+    background-color: #6b4f4f;
+    color: white;
+    padding: 0.5rem 1rem;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.events .event button:hover {
+    background-color: #8b6f6f;
+}
+
+/* Check-in Page */
+.check-in {
+    text-align: center;
+    padding: 2rem;
+}
+
+.check-in img {
+    max-width: 200px;
+}
+
+/* Feedback & AI Suggestions Page */
+.feedback, .ai-suggestions {
+    padding: 2rem;
+    text-align: center;
+}
+
+.feedback textarea {
+    width: 100%;
+    max-width: 600px;
+}
+
+.feedback button {
+    background-color: #6b4f4f;
+    color: white;
+    padding: 0.5rem 1rem;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-top: 1rem;
+}
+
+.feedback button:hover {
+    background-color: #8b6f6f;
+}
+
+.ai-suggestions ul
