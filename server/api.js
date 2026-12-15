@@ -10,7 +10,7 @@ export async function createApp(db, adminPassword = process.env.ADMIN_PASSWORD) 
   await members.createIndex({email: 1}, {unique: true})
 
   app.use(express.json({limit: '16kb'}))
-  app.use('/api/admin', adminRouter(db,adminPassword))
+  app.use('/api/admin', await adminRouter(db,adminPassword))
   app.use('/api/community', await communityRouter(db))
   app.get('/api/catalog',async (req,res) => res.json(await readCatalog(db)))
   app.post('/api/bookings', async (req, res) => {

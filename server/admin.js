@@ -7,24 +7,25 @@ const digest = text => createHash('sha256').update(text).digest()
 const lifetime = 60 * 60 * 1000
 const cookieName = 'ettara_staff'
 
-export function adminRouter(db, password) {
+export async function adminRouter(db, password) {
   const router = Router()
-  const sessions = new Map()
+  const sessions = db.collection('staffSessions')
+  await sessions.createIndex({expiresAt:1},{expireAfterSeconds:0})
   const attempts = new Map()
   const bookings = db.collection('bookings')
 
   router.use((req, res, next) => {
     res.set('Cache-Control', 'no-store')
     if (!password || password.length < 16)
-      return res.status(503).json({error:'Set ADMIN_PASSWORD in the server .env file and restart the server.'})
+      return res.status(503).json({error:'Staff sign-in is temporarily unavailable.'})
     if (req.method !== 'GET' && !req.is('application/json'))
       return res.status(415).json({error:'Expected JSON.'})
-    for (const [id, expires] of sessions) if (expires <= Date.now()) sessions.delete(id)
-    req.staffId = req.headers.cookie?.split(/; */).find(c => c.startsWith(cookieName + '='))?.slice(cookieName.length + 1)
+    const token = req.headers.cookie?.split(/; */).find(c => c.startsWith(cookieName + '='))?.slice(cookieName.length + 1)
+    if (token) req.staffId = digest(token).toString('hex')
     next()
   })
 
-  router.post('/login', (req,res) => {
+  router.post('/login', async (req,res) => {
     for (const [ip, entry] of attempts) if (entry.until <= Date.now()) attempts.delete(ip)
     const entry = attempts.get(req.ip) || {count:0, until:Date.now() + 60000}
     if (entry.count >= 6) return res.status(429).json({error:'Wait a minute before trying again.'})
@@ -35,22 +36,23 @@ export function adminRouter(db, password) {
       return res.status(401).json({error:'Incorrect staff password.'})
     }
     attempts.delete(req.ip)
-    sessions.delete(req.staffId)
+    if (req.staffId) await sessions.deleteOne({_id:req.staffId})
     const id = randomBytes(32).toString('hex')
-    sessions.set(id,Date.now()+lifetime)
+    await sessions.insertOne({_id:digest(id).toString('hex'),expiresAt:new Date(Date.now()+lifetime)})
     res.cookie(cookieName,id,{path:'/api/admin',httpOnly:true,sameSite:'strict',
       secure:req.secure || process.env.NODE_ENV === 'production',maxAge:lifetime})
     res.json({signedIn:true})
   })
 
-  router.post('/logout',(req,res) => {
-    sessions.delete(req.staffId)
+  router.post('/logout',async (req,res) => {
+    if (req.staffId) await sessions.deleteOne({_id:req.staffId})
     res.clearCookie(cookieName,{path:'/api/admin'})
     res.json({signedIn:false})
   })
 
-  router.use((req,res,next) => {
-    if (!sessions.has(req.staffId)) return res.status(401).json({error:'Please sign in to the club dashboard.'})
+  router.use(async (req,res,next) => {
+    if (!req.staffId || !await sessions.findOne({_id:req.staffId,expiresAt:{$gt:new Date()}}))
+      return res.status(401).json({error:'Please sign in to the club dashboard.'})
     next()
   })
 
