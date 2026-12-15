@@ -5,13 +5,37 @@ import '@fontsource/space-grotesk/latin-600.css'
 import '@fontsource/space-grotesk/latin-700.css'
 import {Header, Hero, Events} from './Landing'
 import Menu from './Menu'
+import Booking from './Booking'
 import './styles.css'
 import './sections.css'
 
+const initial = {packageId:'social',date:'',time:'19:00',guests:1,name:'',email:'',notes:''}
 
 function App() {
+  const [hash,setHash] = useState(location.hash)
+  const [details,setDetails] = useState(initial)
   const [drinks,setDrinks] = useState({})
-  return <div id="home"><Header/><main><Hero start={() => location.hash = "events"}/><Events/><Menu {...{drinks,setDrinks}}/></main></div>
+  useEffect(() => {
+    const change = () => setHash(location.hash)
+    window.addEventListener('hashchange',change)
+    return () => window.removeEventListener('hashchange',change)
+  },[])
+  useEffect(() => {
+    const section = document.getElementById(hash.slice(1))
+    if (section) section.scrollIntoView()
+    else window.scrollTo(0,0)
+  },[hash])
+  function start(packageId = details.packageId) {
+    setDetails({...details,packageId})
+    location.hash = 'booking'
+  }
+  return <div id="home">
+    <Header/>
+    <main>{hash === '#booking' ?
+      <Booking {...{details,setDetails,drinks,setDrinks}} clear={() => {setDetails(initial);setDrinks({})}}/> :
+      <><Hero start={start}/><Events start={start}/><Menu {...{drinks,setDrinks,start}}/></>}
+    </main>
+  </div>
 }
 
 createRoot(document.getElementById('root')).render(<App/>)

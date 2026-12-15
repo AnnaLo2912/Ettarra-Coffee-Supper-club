@@ -69,6 +69,7 @@ export function Events({start}) {
       {packages.map((event,i) => <article key={event.id} className={'event ' + event.id}>
         <span className="number">0{i+1} / 03</span>
         <div><h3>{event.name}</h3><p>{event.detail}</p></div>
+        <button onClick={() => start(event.id)}>{['Request space','Book now','Join waitlist'][i]} <Arrow diagonal/></button>
       </article>)}
     </div>
   </section>

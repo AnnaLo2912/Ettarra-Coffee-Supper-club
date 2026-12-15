@@ -37,6 +37,27 @@ h3 {font-size:clamp(24px,2.7vw,56px)}
 .counter button {min-height:42px;border:0;font-size:18px}
 .total,.actions {margin-top:36px}
 .total strong {font-size:clamp(18px,1.8vw,38px)}
+.booking {min-height:80vh;padding-block:4vw 7vw}
+.booking h1 {font-size:7.6vw}
+.booking .menu {padding:0;background:transparent;margin-top:28px}
+.bookGrid {display:grid;grid-template-columns:1.25fr 1fr;gap:5vw;align-items:start}
+.fields {display:grid;grid-template-columns:1.35fr 1fr .8fr;gap:18px}
+.contact {grid-template-columns:1fr}
+fieldset {border:0;padding:0;grid-column:1/-1;min-width:0}
+legend {font-size:22px}
+.fields label {display:grid;gap:8px;font-weight:700;min-width:0}
+.fields input:not([type=radio]),.fields select,.fields textarea {width:100%;min-width:0;resize:vertical}
+.fields .package {display:flex;gap:16px;align-items:center;cursor:pointer;border:var(--line);padding:16px;background:white;margin-top:14px;font-size:18px}
+.package:has(:checked) {background:var(--lime);box-shadow:4px 4px var(--ink)}
+.package input {accent-color:var(--ocean);width:20px;height:20px;flex:none}
+.pass {padding:2.3vw;background:var(--ocean);color:white;border:var(--line);box-shadow:7px 7px var(--ink);transform:rotate(1.5deg)}
+.pass h3 {color:var(--lime);display:flex;justify-content:space-between}
+.pass dl {border-block:2px dashed white;padding:16px 0;display:grid;grid-template-columns:auto 1fr;gap:10px}
+.pass dd {text-align:right}
+.pass p {margin:12px 0;font-size:15px}
+.pass strong {display:block;margin-top:22px;font-size:21px;color:var(--lime)}
+.pass .barcode {width:100%;height:32px;filter:invert(1)}
+[role=alert] {color:#9d1f04}
 @media(max-width:1100px) {
   .drinkGrid {grid-template-columns:repeat(2,1fr)}
   .fields {grid-template-columns:1fr 1fr}
@@ -49,10 +70,13 @@ h3 {font-size:clamp(24px,2.7vw,56px)}
   .sectionTitle,.total,#tastings,footer {align-items:start;flex-direction:column}
   .grid,.bookGrid {grid-template-columns:100%;gap:32px}
   .sectionTitle {margin-bottom:32px}
+  h2, .booking h1 {font-size:12vw}
   .event,.pass {padding:24px}
   .board {min-height:360px}
   .board h3,footer h2 {font-size:9vw}
   #tastings {padding-top:36px;margin-top:48px}
+  .actions {gap:10px}
+  .actions button {padding:14px 10px;font-size:14px;gap:7px}
 }
 @media(max-width:540px) {
   .drinkGrid,.fields {grid-template-columns:100%}
