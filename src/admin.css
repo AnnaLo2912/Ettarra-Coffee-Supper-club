@@ -1,0 +1,72 @@
+.staff {min-height:100svh;background:radial-gradient(#ff6b4a55 1px,transparent 1.2px) 0 0/22px 22px,var(--cream)}
+.staffNav,.staffTitle,.staffTools,.member,.ticket .eyebrow {display:flex;align-items:center;justify-content:space-between;gap:16px}
+.staffNav {font-size:14px;text-transform:uppercase}
+.staffNav .join {border:0;margin:0}
+.staff main {width:min(91%,1380px);margin:auto;padding:clamp(30px,4vw,74px) 0 75px}
+.staff h1 {font-size:clamp(44px,6.4vw,100px);letter-spacing:-.08em;margin:16px 0 0}
+.staff h2 {font-size:clamp(25px,2.6vw,44px);letter-spacing:-.06em}
+.staff label {display:grid;gap:8px;font-size:15px}
+.staff input,.staff select {font-size:16px;min-width:0;width:100%}
+.staff button {font-size:14px}
+.staff button:not(:disabled):hover {box-shadow:4px 4px var(--ink);transform:translate(-2px,-2px)}
+.staffEntry,.records section,.ticket,.stats button {background:white;border:var(--line);box-shadow:5px 5px var(--ink)}
+.staffEntry {max-width:1050px;margin:3vh auto;display:grid;grid-template-columns:42% 58%;overflow:hidden}
+.staffPhoto {background:linear-gradient(0deg,#0a3d6277,transparent),url('/images/cupping.jpg') center/cover;display:grid;place-items:end start;padding:36px;border-right:var(--line)}
+.staffPhoto span {font-size:clamp(18px,2.2vw,35px);padding:14px;background:var(--lime);transform:rotate(-5deg);border:var(--line)}
+.staffEntry form {padding:clamp(24px,4vw,64px);display:grid;gap:24px;min-width:0}
+.staffEntry h1 {margin:0;font-size:clamp(40px,5.2vw,76px)}
+.staffEntry form a,.ticket a,.member a {text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+.demoBar,.staffMessage {padding:10px 5%;background:var(--ocean);color:white;text-align:center}
+.staffMessage {position:sticky;top:84px;z-index:2;background:var(--lime);color:var(--ink);border:var(--line);margin-bottom:16px}
+.staffMessage[role=alert] {background:var(--coral)}
+.staffTitle {align-items:end}
+.stats {display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin:36px 0}
+.stats button {display:grid;text-align:left;justify-content:start;gap:10px;color:var(--ocean);padding:20px}
+.stats b {font-size:clamp(32px,3.5vw,58px);font-weight:400}
+.stats button[aria-pressed=true] {background:var(--lime);color:var(--ink)}
+.stats button:nth-child(2):not([aria-pressed=true]) {background:var(--coral);color:var(--ink)}
+.records {display:grid;grid-template-columns:minmax(0,1.5fr) minmax(315px,1fr);align-items:start;gap:30px}
+.records.single {grid-template-columns:minmax(0,1fr)}
+.records section,.ticket {padding:clamp(18px,2.2vw,36px)}
+.staffTools {margin-bottom:20px}
+.staffTools select {width:auto;padding:8px}
+.rowList {max-height:610px;overflow:auto;padding:0 6px 7px 0;margin-top:15px}
+.staff .bookingRow {width:100%;text-align:left;justify-content:space-between;margin-top:10px;font:600 16px/1.2 'Space Grotesk',sans-serif;letter-spacing:0;text-transform:none;overflow-wrap:anywhere;padding:16px}
+.bookingRow strong {font-size:19px}
+.bookingRow[aria-pressed=true] {background:var(--cream);border-left:10px solid var(--coral)}
+.tag {font-size:12px;text-transform:uppercase;background:var(--coral);padding:5px 8px;flex:none}
+.tag.confirmed {background:var(--lime)}
+.tag.waitlisted {background:var(--ocean);color:white}
+.tag.declined {background:#ddd}
+.ticket {color:white;background:var(--ocean);overflow-wrap:anywhere}
+.ticket .eyebrow,.ticket h3 {color:var(--lime)}
+.ticket .eyebrow span {font-size:32px}
+.ticket h3 {margin:12px 0}
+.ticketLine {border-top:2px dashed white;padding:16px 0 0;margin:18px 0}
+.ticket p {margin:6px 0}
+.ticket .staffNote {background:#ffffff19;padding:10px;white-space:pre-wrap}
+.ticket button {background:var(--lime);width:100%;margin:14px 0;padding:16px}
+.ticket button:disabled {opacity:.75}
+.member {padding:18px 0;border-bottom:2px solid var(--ocean)}
+.member span {flex:none}
+.empty,.listHint {margin-top:20px}
+@media(max-width:850px) {
+  .records {grid-template-columns:minmax(0,1fr)}
+  .rowList {max-height:340px}
+  .stats {gap:10px}
+  .stats button {padding:12px 8px;font-size:12px}
+  .staffEntry {grid-template-columns:1fr}
+  .staffPhoto {height:145px;border:0;border-bottom:var(--line);padding:22px}
+}
+@media(max-width:600px) {
+  .staffNav {font-size:11px;gap:8px}
+  .staffNav .join,.staff button {font-size:12px}
+  .staffTitle,.member {flex-direction:column;align-items:start;gap:10px}
+  .stats {grid-template-columns:repeat(2,1fr);margin:22px 0}
+  .stats button {display:flex;justify-content:space-between}
+  .stats button:last-child {grid-column:1/-1}
+  .staffTools {flex-wrap:wrap}
+  .staff .bookingRow {flex-wrap:wrap;gap:8px;padding:12px}
+  .staffMessage {top:64px}
+  .staffEntry form {padding:20px}
+}

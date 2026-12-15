@@ -1,0 +1,170 @@
+import React, {useEffect, useState} from 'react'
+import {menu, packages, timeLabel} from '../shared/catalog'
+import {Arrow, Logo} from './Landing'
+import './admin.css'
+
+const statuses = {requested:'Pending',waitlisted:'Waitlisted',confirmed:'Confirmed',declined:'Declined'}
+const title = event => packages.find(p => p.id === event.packageId)?.name || event.packageId
+const dateText = date => new Date(date).toLocaleDateString('en-US',{
+  month:'short',day:'numeric',year:'numeric',timeZone:'UTC'
+})
+
+async function request(path, method = 'GET', data) {
+  const response = await fetch('/api/admin/' + path, {
+    method,headers:{'Content-Type':'application/json'},body:JSON.stringify(data)
+  })
+  const result = await response.json().catch(() => null)
+  if (!response.ok || !result) {
+    const error = new Error(response.status === 404 || !result
+      ? 'Start or restart the full site with npm run dev to use staff sign-in.'
+      : result.error)
+    error.status = response.status
+    throw error
+  }
+  return result
+}
+
+function SignIn({login, busy, error}) {
+  return <div className="staffEntry">
+    <div className="staffPhoto"><span className="display">Ettara ✳ Staff</span></div>
+    <form onSubmit={e => {e.preventDefault(); login(e.currentTarget.elements.password.value)}}>
+      <div className="eyebrow">Brooklyn HQ / Staff access</div>
+      <h1>Club <em>admin</em></h1>
+      <p>Review event requests and manage the club mailing list.</p>
+      <label>Staff password<input name="password" type="password" autoComplete="current-password" required/></label>
+      {error && <p role="alert">{error}</p>}
+      <button className="pop" disabled={busy}>{busy ? 'Connecting…' : 'Sign in'} <Arrow/></button>
+      <a href="#admin-demo">Explore the demo with sample data ↗</a>
+    </form>
+  </div>
+}
+
+function Ticket({event,save,busy}) {
+  const [next,setNext] = useState(event.status)
+  return <aside className="ticket">
+    <div className="eyebrow">Booking details <span>✳</span></div>
+    <h3>{event.name}</h3>
+    <a href={'mailto:' + encodeURIComponent(event.email).replace('%40','@')}>{event.email}</a>
+    <p>Ref. {event._id}</p>
+    <div className="ticketLine">
+      <strong>{title(event)}</strong>
+      <p>{dateText(event.date)} · {timeLabel(event.time)} ET</p>
+      <p>{event.guests} {event.guests === 1 ? 'guest' : 'guests'}</p>
+      {event.notes && <p className="staffNote">{event.notes}</p>}
+    </div>
+    <div className="ticketLine">
+      {event.items.length ? event.items.map(item => <p key={item.id}>{item.quantity} × {menu.find(d => d.id === item.id)?.name || item.id} · {item.option}</p>) : <p>No drinks selected</p>}
+      <strong>Drinks subtotal · ${event.drinksUSD}</strong>
+    </div>
+    <label>Booking status
+      <select value={next} onChange={e => setNext(e.target.value)} disabled={busy}>
+        {Object.entries(statuses).map(([id,label]) => <option key={id} value={id}>{label}</option>)}
+      </select>
+    </label>
+    <button disabled={busy || next === event.status} onClick={() => save(event,next)}>Save status <Arrow/></button>
+    <small>Contact the guest separately. Saving doesn’t send an email.</small>
+  </aside>
+}
+
+function Dashboard({records,save,refresh,busy,demo}) {
+  const [view,setView] = useState('all')
+  const [query,setQuery] = useState('')
+  const [id,setId] = useState('')
+  const {events,members} = records
+  const isMembers = view === 'members'
+  const matches = text => text.toLowerCase().includes(query.trim().toLowerCase())
+  const rows = isMembers ? members.filter(m => matches(m.email)) : events.filter(e =>
+    (view === 'all' || view === e.status) && matches([e.name,e.email,title(e),e._id,e.date].join(' ')))
+  const selected = rows.find(e => e._id === id) || rows[0]
+  function switchView(value) {
+    setView(value)
+    setQuery('')
+    setId('')
+  }
+  const counts = {all:'All events',requested:'Pending',confirmed:'Confirmed',waitlisted:'Waitlist',members:'Members'}
+  return <div className="staffDesk">
+    <div className="staffTitle">
+      <div><div className="eyebrow">Ettara Coffee Super Club / Brooklyn HQ</div>
+        <h1>Club <em>admin</em></h1></div>
+      <button disabled={busy} onClick={refresh}>{demo ? 'Reset demo' : 'Refresh'} ↻</button>
+    </div>
+    <div className="stats">
+      {Object.entries(counts).map(([key,label]) => <button key={key} aria-pressed={view === key} onClick={() => switchView(key)}>
+        {label}<b>{key === 'members' ? members.length : key === 'all' ? events.length : events.filter(e => e.status === key).length}</b>
+      </button>)}
+    </div>
+    <div className={'records' + (isMembers || !selected ? ' single' : '')}>
+      <section>
+        <div className="staffTools">
+          <h2>{isMembers ? 'Club members' : 'Bookings'}</h2>
+          {!isMembers && <select aria-label="Filter bookings" value={view} onChange={e => switchView(e.target.value)}>
+            <option value="all">All statuses</option>
+            {Object.entries(statuses).map(([key,label]) => <option key={key} value={key}>{label}</option>)}
+          </select>}
+        </div>
+        <input type="search" value={query} onChange={e => setQuery(e.target.value)} aria-label="Search records"
+          placeholder={isMembers ? 'Search by email' : 'Search by name, email, package or reference'}/>
+        {isMembers && <p className="listHint">Mailing list · Most recent signups first</p>}
+        {!rows.length && <p className="empty">{query ? 'No results. Try a different search.' : isMembers ? 'No email signups yet.' : 'No bookings in this view.'}</p>}
+        <div className="rowList">
+          {rows.map(row => isMembers ?
+            <div key={row._id} className="member"><a href={'mailto:' + encodeURIComponent(row.email).replace('%40','@')}>{row.email}</a><span>Joined {dateText(row.joinedAt)}</span></div> :
+            <button key={row._id} className="bookingRow" aria-pressed={selected._id === row._id} onClick={() => setId(row._id)}>
+              <span><strong>{row.name}</strong><small>{title(row)} · {row.guests} guests</small>
+                <small>{dateText(row.date)} · {timeLabel(row.time)} ET</small></span>
+              <span className={'tag ' + row.status}>{statuses[row.status]}</span>
+            </button>)}
+        </div>
+      </section>
+      {!isMembers && selected && <Ticket key={selected._id+selected.status} event={selected} save={save} busy={busy}/>}
+    </div>
+  </div>
+}
+
+export default function Admin({demo}) {
+  const [records,setRecords] = useState(null)
+  const [busy,setBusy] = useState(true)
+  const [error,setError] = useState('')
+  const [notice,setNotice] = useState('')
+  async function run(action,initial = false) {
+    setError('')
+    setNotice('')
+    setBusy(true)
+    try {await action()} catch (err) {
+      if (err.status === 401) setRecords(null)
+      if (!initial || err.status !== 401) setError(err.message)
+    } finally {setBusy(false)}
+  }
+  async function load() {
+    setRecords(demo ? (await import('./demo')).sample : await request('overview'))
+  }
+  useEffect(() => {run(load,true)},[])
+  const login = password => run(async () => {
+    await request('login','POST',{password})
+    await load()
+  })
+  const logout = () => run(async () => {
+    await request('logout','POST',{})
+    setRecords(null)
+  })
+  const save = (event,status) => run(async () => {
+    if (!demo) await request('bookings/' + event._id,'PATCH',{status,previous:event.status})
+    setRecords({...records,events:records.events.map(e => e._id === event._id ? {...e,status} : e)})
+    setNotice((demo ? 'Demo updated' : 'Status saved') + ' · ' + event.name + ' · ' + statuses[status])
+  })
+  return <div className="staff">
+    <nav><Logo/><div className="staffNav">
+      <a href="#home">View site ↗</a>
+      {demo ? <a className="join display" href="#admin">Exit demo</a> :
+        records && <button className="join" disabled={busy} onClick={logout}>Sign out</button>}
+    </div></nav>
+    {demo && <p className="demoBar">Demo · Fictional records · Changes stay in this preview</p>}
+    <main>
+      {records ? <>
+        {error && <p className="staffMessage" role="alert">{error}</p>}
+        {notice && <p className="staffMessage" role="status">{notice}</p>}
+        <Dashboard {...{records,save,busy,demo}} refresh={() => run(load)}/>
+      </> : <SignIn {...{login,busy,error}}/>}
+    </main>
+  </div>
+}

@@ -6,6 +6,7 @@ import '@fontsource/space-grotesk/latin-700.css'
 import {Header, Hero, Events, Footer} from './Landing'
 import Menu from './Menu'
 import Booking from './Booking'
+import Admin from './Admin'
 import './styles.css'
 import './sections.css'
 
@@ -30,6 +31,8 @@ function App() {
     if (tasting && !drinks.flight) setDrinks({...drinks,flight:{option:'Original',quantity:1}})
     location.hash = 'booking'
   }
+  if (hash === '#admin' || hash === '#admin-demo')
+    return <Admin key={hash} demo={hash === '#admin-demo'}/>
   return <div id="home">
     <Header/>
     <main>{hash === '#booking' ?

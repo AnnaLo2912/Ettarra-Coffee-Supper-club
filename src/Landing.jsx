@@ -8,7 +8,7 @@ export function Arrow({diagonal = false}) {
   </svg>
 }
 
-function Logo() {
+export function Logo() {
   return <a className="logo display" href="#home">Ettara<span>★</span>Club</a>
 }
 
@@ -98,6 +98,6 @@ export function Footer() {
         <button disabled={status === 'Joining…'}>Join <Arrow/></button></form>
       <div role="status">{status}</div>
     </div>
-    <div><Logo/><p>144 Wythe Ave<br/>Brooklyn, NY 11211</p><p>Mon–Sun / 8 AM – Midnight</p><a href="#home">Back to top ↑</a></div>
+    <div><Logo/><p>144 Wythe Ave<br/>Brooklyn, NY 11211</p><p>Mon–Sun / 8 AM – Midnight</p><a href="#home">Back to top ↑</a> · <a href="#admin">Club admin ↗</a></div>
   </footer>
 }
