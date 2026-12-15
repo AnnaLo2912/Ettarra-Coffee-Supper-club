@@ -1,2 +1,43 @@
 # Ettarra Coffee Supper Club
 bit n build project 
+
+## Ettara Coffee Super Club
+
+The site uses React and JavaScript for the guest experience, Express on Node.js for the API, and the MongoDB driver for storage. Vite serves the development interface and creates a production build. Both modes serve the interface and API on the same port.
+
+### Local setup on Windows
+
+Use Node.js 24. On a fresh checkout, run `npm ci` in PowerShell. Run `npm run frontend` to open the site at [localhost:5173](http://localhost:5173) without MongoDB. You can navigate through booking and review, but saving requests and joining the club require the API.
+
+For the full site with the API, start MongoDB and run these commands from the repository in PowerShell.
+
+```powershell
+Get-Service MongoDB
+npm run dev
+```
+
+Open [the homepage](http://localhost:3000) or [the booking form](http://localhost:3000/#booking).
+The server defaults to port 3000 and the local database `ettara`. To override either, set `PORT` or `MONGODB_URI` in an untracked `.env` file. Include a database name in the connection string.
+
+### Checks and production build
+
+```powershell
+npm test
+npm run test:api
+npm run build
+npm start
+```
+
+Stop the full development server with Ctrl+C before starting the production build on the same port. To preview only the built frontend, use `npm run preview` at [localhost:4173](http://localhost:4173). The API test uses its own randomly named database on local MongoDB and drops only that test database when finished.
+
+### Club operations
+
+- Guests can choose a package, preferred Brooklyn time, guest count and drink customizations. The private tasting link starts a Board Room request with a V60 flight. Masterclass requests go to the waitlist.
+- The API saves event requests in `bookings` and newsletter email addresses in `members`. Use MongoDB Compass to review these collections locally. No guest records are listed publicly.
+- A reference confirms receipt only. Staff handle availability, package quotes and follow-up. The site does not collect payments or send email.
+- Review the sample Brooklyn venue details in `src/Landing.jsx` and the options, hours and USD menu prices in `shared/catalog.js` before launch.
+- Keep the database private, set up TLS and request throttling at your hosting provider, and publish your privacy and retention terms before collecting live guest details.
+
+### Design
+
+The homepage and booking form adapt the Tropical Maximalist and Event Booking drafts. Style notes live in `.superdesign/design-system.md`. Photos are local copies of the Unsplash references, with replacement [chai](https://images.unsplash.com/photo-1544787219-7f47ccb76574) and [matcha](https://images.unsplash.com/photo-1515823064-d6e0c04616a7) photos.
