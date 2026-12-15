@@ -32,7 +32,15 @@ Stop the full development server with Ctrl+C before starting the production buil
 
 ### Club operations
 
-Use **Join the club** to enter an email and select **Join**. The on-screen message confirms mailing list signup. Booking a venue does not subscribe anyone. There is no verification or welcome email.
+Open [Join the club](http://localhost:3000/#club) on the full site. Choose a public display name, enter your email and choose a password of 10–128 characters. Returning members can select **Already a member? Sign in**. A member session lasts seven days. Use **My club** to sign out.
+
+**Club updates** in the footer is a separate email subscription. Existing subscribers can register with the same address. Signing up does not link previous guest bookings. Email ownership verification, password reset and outgoing email are not implemented.
+
+### Stories
+
+Anyone can read and search [Stories](http://localhost:3000/#stories). Signed-in members can choose **Write a story**, add a title, event date and memory, select one of six covers and publish. The public feed shows the display name and story content. Posts go live immediately. Members supply the event date, with no booking or attendance check.
+
+The development server adds three labeled examples to MongoDB on first startup. Set `NODE_ENV=production` before starting with a fresh production database to skip seeding. For a database that already has examples, staff can hide them under **Stories**. The frontend-only preview uses bundled sample posts.
 
 ### Staff dashboard
 
@@ -40,7 +48,13 @@ Open [the demo](http://localhost:5173/#admin-demo) with the frontend running. Sa
 
 For real data, set a unique `ADMIN_PASSWORD` of at least 16 characters in the server's private `.env`, restart `npm run dev`, then open [Club admin](http://localhost:3000/#admin). Use the password to sign in. Search by booking reference, select a request, choose the status and save. Contact guests separately. Status changes do not send emails, check conflicts or process payments.
 
-The **Members** tab lists email signups separately from booking contacts. Sign out after use. This single shared staff login uses a one-hour server session held in memory. Restarting the server clears sessions. Use HTTPS and set `NODE_ENV=production` in deployment.
+Select **Admin ↗** in the main navigation or expand the mobile menu. Member credentials cannot grant staff access.
+
+- **Bookings & members** includes a **Members** view for accounts. Select **Mailing list** within it to see subscribers.
+- **Stories** lets staff hide or restore posts, including the sample stories.
+- **Events & menu** edits the existing package and drink names, descriptions and whole-dollar drink prices. Save and revisit the site to see changes. Existing bookings retain their original totals. Capacity, waitlist rules, drink options and times remain defined in `shared/catalog.js`.
+
+Sign out after use. This single shared staff login uses a one-hour server session held in memory. Restarting the server clears staff sessions. Use HTTPS and set `NODE_ENV=production` in deployment.
 
 ### Booking details
 
