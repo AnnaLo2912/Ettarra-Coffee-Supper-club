@@ -8,7 +8,11 @@ export const menu = [
   { id: 'nitro', name: 'Nitro Sky', price: 12, detail: 'Double shot, cold foam, lavender infusion', options: ['Original', 'No foam', 'No lavender'] },
   { id: 'flight', name: 'V60 Flight', price: 18, detail: 'Three single origins, Geisha selection', options: ['Original', 'Iced', 'Hot'] },
   { id: 'chai', name: 'Super Chai', price: 10, detail: 'House blend, spicy peppercorn, oat milk', options: ['Original', 'Mild spice', 'Extra spice'] },
-  { id: 'ceremony', name: 'Ceremony', price: 14, detail: 'Wuji matcha, raw honey, whisked ritual', options: ['Original', 'Light honey', 'No honey'] }
+  { id: 'ceremony', name: 'Ceremony', price: 14, detail: 'Wuji matcha, raw honey, whisked ritual', options: ['Original', 'Light honey', 'No honey'] },
+  { id: 'latte', name: 'Palm Latte', price: 11, detail: 'Iced espresso, coconut milk, palm sugar', options: ['Original', 'Oat milk', 'No added sugar'] },
+  { id: 'espresso', name: 'Short Wave', price: 6, detail: 'Double espresso with a dark chocolate finish', options: ['Double', 'Single', 'Decaf'] },
+  { id: 'citrus', name: 'Lemon Drop', price: 8, detail: 'Black tea, fresh lemon, cane sugar over ice', options: ['Original', 'Unsweetened', 'Extra lemon'] },
+  { id: 'cocoa', name: 'Cloud Cocoa', price: 9, detail: 'Hot dark chocolate, vanilla, mini marshmallows', options: ['Original', 'Oat milk', 'No marshmallows'] }
 ]
 
 export const times = ['19:00', '20:00', '21:00']

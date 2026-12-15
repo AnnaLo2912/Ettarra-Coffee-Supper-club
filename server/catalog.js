@@ -2,7 +2,10 @@ import {packages,menu} from '../shared/catalog.js'
 
 export async function readCatalog(db) {
   const current = await db.collection('settings').findOne({_id:'catalog'})
-  return current ? {packages:current.packages,menu:current.menu} : {packages,menu}
+  if (!current) return {packages,menu}
+  // Older saved catalogs contain only the drinks available when staff last edited them.
+  const saved = new Map(current.menu.map(item => [item.id,item]))
+  return {packages:current.packages,menu:menu.map(item => saved.get(item.id) ?? item)}
 }
 
 export function parseCatalog(input) {
