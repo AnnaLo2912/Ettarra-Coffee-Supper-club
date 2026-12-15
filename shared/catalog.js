@@ -15,3 +15,22 @@ export const times = ['19:00', '20:00', '21:00']
 export const timeLabel = time => (Number(time.slice(0, 2)) - 12) + ':00 PM'
 export const subtotal = drinks => menu.reduce((sum, item) =>
   sum + item.price * (drinks[item.id]?.quantity || 0), 0)
+
+export function venueTime(now = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+  }).formatToParts(now)
+  const {year, month, day, hour, minute} = Object.fromEntries(parts.map(p => [p.type, p.value]))
+  return [year, month, day].join('-') + 'T' + hour + ':' + minute
+}
+
+export function scheduleError({packageId, date, time, guests}, now) {
+  const event = packages.find(p => p.id === packageId)
+  if (!event) return 'Choose a package.'
+  if (!Number.isSafeInteger(guests) || guests < 1 || guests > 999) return 'Enter a guest count between 1 and 999.'
+  if (event.limit && guests > event.limit) return 'Social gatherings are limited to 25 guests.'
+  if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+    !Number.isFinite(Date.parse(date)) || new Date(date).toISOString().slice(0,10) !== date ||
+    !times.includes(time) || date + 'T' + time <= venueTime(now)) return 'Choose a future date and time in Brooklyn.'
+}
