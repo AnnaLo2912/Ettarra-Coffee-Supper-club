@@ -12,7 +12,8 @@ test('local MongoDB stores a booking and a unique member, rejecting invalid inpu
   t.after(async () => {
     try {await db.dropDatabase()} finally {await client.close()}
   })
-  const app = await createApp(db)
+  const password = randomUUID()
+  const app = await createApp(db,password)
   const server = app.listen(0,'127.0.0.1')
   await once(server,'listening')
   t.after(() => server.close())
@@ -33,4 +34,26 @@ test('local MongoDB stores a booking and a unique member, rejecting invalid inpu
   assert.equal(bookings.length,1)
   assert.equal(bookings[0]._id.toString(),reference)
   assert.equal(bookings[0].drinksUSD,72)
+
+  const base = 'http://127.0.0.1:' + server.address().port + '/api/admin'
+  assert.equal((await fetch(base + '/overview')).status,401)
+  assert.equal((await send('admin/login',{password:'incorrect'})).status,401)
+  const login = await send('admin/login',{password})
+  assert.equal(login.status,200)
+  const cookie = login.headers.get('set-cookie').split(';')[0]
+  const overview = () => fetch(base + '/overview',{headers:{cookie}})
+  const data = await (await overview()).json()
+  assert.equal(data.members.length,1)
+  assert.equal(data.events[0]._id,reference)
+  const change = (status, auth = cookie) => fetch(base + '/bookings/' + reference,{
+    method:'PATCH',headers:{cookie:auth,'Content-Type':'application/json'},
+    body:JSON.stringify({status,previous:'requested'})
+  })
+  assert.equal((await change('confirmed','')).status,401)
+  assert.equal((await change('invalid')).status,400)
+  assert.equal((await change('confirmed')).status,200)
+  assert.equal((await change('declined')).status,409)
+  assert.equal((await (await overview()).json()).events[0].status,'confirmed')
+  await fetch(base + '/logout',{method:'POST',headers:{cookie,'Content-Type':'application/json'},body:'{}'})
+  assert.equal((await overview()).status,401)
 })

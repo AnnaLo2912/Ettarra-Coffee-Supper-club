@@ -1,12 +1,14 @@
 import express from 'express'
+import {adminRouter} from './admin.js'
 import {cleanEmail, parseBooking} from './validation.js'
 
-export async function createApp(db) {
+export async function createApp(db, adminPassword = process.env.ADMIN_PASSWORD) {
   const app = express()
   const members = db.collection('members')
   await members.createIndex({email: 1}, {unique: true})
 
   app.use(express.json({limit: '16kb'}))
+  app.use('/api/admin', adminRouter(db,adminPassword))
   app.post('/api/bookings', async (req, res) => {
     const {booking, error} = parseBooking(req.body)
     if (error) return res.status(400).json({error})

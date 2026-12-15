@@ -1,0 +1,76 @@
+import {Router} from 'express'
+import {createHash, randomBytes, timingSafeEqual} from 'node:crypto'
+import {ObjectId} from 'mongodb'
+
+const digest = text => createHash('sha256').update(text).digest()
+const lifetime = 60 * 60 * 1000
+const cookieName = 'ettara_staff'
+
+export function adminRouter(db, password) {
+  const router = Router()
+  const sessions = new Map()
+  const attempts = new Map()
+  const bookings = db.collection('bookings')
+
+  router.use((req, res, next) => {
+    res.set('Cache-Control', 'no-store')
+    if (!password || password.length < 16)
+      return res.status(503).json({error:'Set ADMIN_PASSWORD in the server .env file and restart the server.'})
+    if (req.method !== 'GET' && !req.is('application/json'))
+      return res.status(415).json({error:'Expected JSON.'})
+    for (const [id, expires] of sessions) if (expires <= Date.now()) sessions.delete(id)
+    req.staffId = req.headers.cookie?.split(/; */).find(c => c.startsWith(cookieName + '='))?.slice(cookieName.length + 1)
+    next()
+  })
+
+  router.post('/login', (req,res) => {
+    for (const [ip, entry] of attempts) if (entry.until <= Date.now()) attempts.delete(ip)
+    const entry = attempts.get(req.ip) || {count:0, until:Date.now() + 60000}
+    if (entry.count >= 6) return res.status(429).json({error:'Wait a minute before trying again.'})
+    const value = req.body?.password
+    if (typeof value !== 'string' || !timingSafeEqual(digest(value),digest(password))) {
+      entry.count++
+      attempts.set(req.ip,entry)
+      return res.status(401).json({error:'Incorrect staff password.'})
+    }
+    attempts.delete(req.ip)
+    sessions.delete(req.staffId)
+    const id = randomBytes(32).toString('hex')
+    sessions.set(id,Date.now()+lifetime)
+    res.cookie(cookieName,id,{path:'/api/admin',httpOnly:true,sameSite:'strict',
+      secure:req.secure || process.env.NODE_ENV === 'production',maxAge:lifetime})
+    res.json({signedIn:true})
+  })
+
+  router.post('/logout',(req,res) => {
+    sessions.delete(req.staffId)
+    res.clearCookie(cookieName,{path:'/api/admin'})
+    res.json({signedIn:false})
+  })
+
+  router.use((req,res,next) => {
+    if (!sessions.has(req.staffId)) return res.status(401).json({error:'Please sign in to the club dashboard.'})
+    next()
+  })
+
+  router.get('/overview', async (req,res) => {
+    const [events,members] = await Promise.all([
+      bookings.find({}, {projection:{name:1,email:1,guests:1,date:1,time:1,packageId:1,
+        notes:1,status:1,items:1,drinksUSD:1}}).sort({_id:-1}).toArray(),
+      db.collection('members').find({}, {projection:{email:1,joinedAt:1}}).sort({joinedAt:-1}).toArray()
+    ])
+    res.json({events,members})
+  })
+
+  router.patch('/bookings/:id', async (req,res) => {
+    const {status,previous} = req.body || {}
+    const states = ['requested','waitlisted','confirmed','declined']
+    if (!ObjectId.isValid(req.params.id) || !states.includes(status) || !states.includes(previous))
+      return res.status(400).json({error:'Invalid booking or status.'})
+    const result = await bookings.updateOne({_id:new ObjectId(req.params.id),status:previous},
+      {$set:{status,updatedAt:new Date()}})
+    if (!result.matchedCount) return res.status(409).json({error:'This booking changed. Refresh and review it again.'})
+    res.json({status})
+  })
+  return router
+}
