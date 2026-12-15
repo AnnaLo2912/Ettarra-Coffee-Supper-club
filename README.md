@@ -5,6 +5,17 @@ bit n build project
 
 The site uses React and JavaScript for the guest experience, Express on Node.js for the API, and the MongoDB driver for storage. Vite serves the development interface and creates a production build. Both modes serve the interface and API on the same port.
 
+### Vercel deployment
+
+Deploy the repository root. `vercel.json` builds the Vite frontend in `dist` and routes `/api/*` to `api/handler.js` before the single-page app fallback. The function reuses the Express API and MongoDB connection pool. The local listener in `server/index.js` is only used when running the app yourself.
+
+In Vercel → Project Settings → Environment Variables, set these server-only values for the deployment environment and redeploy after changes.
+
+- `MONGODB_URI` connects to a hosted database accessible from Vercel. Include the database name and use a database account with read/write and index permissions. Localhost on Vercel cannot reach a developer laptop.
+- `ADMIN_PASSWORD` is the staff password, at least 16 characters. Keep both settings private and never prefix them with `VITE_`.
+
+Check `/api/community/me` while signed out. A working deployment returns HTTP 200 with `{"member":null}`. The membership form is at `/#club`. If the API returns 503, inspect the function logs and verify the database configuration and network access. Keep preview deployments on a separate database when testing writes.
+
 ### Local setup on Windows
 
 Use Node.js 24. On a fresh checkout, run `npm ci` in PowerShell. Run `npm run frontend` to open the site at [localhost:5173](http://localhost:5173) without MongoDB. You can navigate through booking and review, but saving requests and joining the club require the API.
@@ -54,7 +65,7 @@ Select **Admin ↗** in the main navigation or expand the mobile menu. Member cr
 - **Stories** lets staff hide or restore posts, including the sample stories.
 - **Events & menu** edits the existing package and drink names, descriptions and whole-dollar drink prices. Save and revisit the site to see changes. Existing bookings retain their original totals. Capacity, waitlist rules, drink options and times remain defined in `shared/catalog.js`.
 
-Sign out after use. This single shared staff login uses a one-hour server session held in memory. Restarting the server clears staff sessions. Use HTTPS and set `NODE_ENV=production` in deployment.
+Sign out after use. The shared staff login uses a one-hour session stored in MongoDB so separate function instances can handle a visit. Use HTTPS and set `NODE_ENV=production` in deployment.
 
 ### Booking details
 
