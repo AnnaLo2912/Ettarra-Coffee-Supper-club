@@ -32,7 +32,7 @@ function SignIn({login, busy, error}) {
     <form onSubmit={e => {e.preventDefault(); login(e.currentTarget.elements.password.value)}}>
       <div className="eyebrow">Brooklyn HQ / Staff access</div>
       <h1>Club <em>admin</em></h1>
-      <p>Review event requests, club members and mailing list signups.</p>
+      <p>Staff sign-in only. Use the shared password from the club owner. Member accounts don’t include admin access.</p>
       <label>Staff password<input name="password" type="password" autoComplete="current-password" required/></label>
       {error && <p role="alert">{error}</p>}
       <button className="pop" disabled={busy}>{busy ? 'Connecting…' : 'Sign in'} <Arrow/></button>
