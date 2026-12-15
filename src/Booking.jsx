@@ -1,10 +1,12 @@
 import React, {useState} from 'react'
-import {menu, packages, scheduleError, subtotal, times, timeLabel, venueTime} from '../shared/catalog'
+import {scheduleError, subtotal, times, timeLabel, venueTime} from '../shared/catalog'
+import {Catalog} from './Catalog'
 import {Arrow, focusSignup} from './Landing'
 import Menu from './Menu'
 import {post} from './api'
 
 function Pass({event,date,time,guests,drinks}) {
+  const {menu} = React.useContext(Catalog)
   return <aside className="pass">
     <h3>Event pass <span>✳</span></h3>
     <p>Ettara Club HQ · Brooklyn, NY</p>
@@ -15,13 +17,14 @@ function Pass({event,date,time,guests,drinks}) {
       <dt>Guests</dt><dd>{guests || '—'}</dd>
     </dl>
     {menu.filter(item => drinks[item.id]).map(item => <p key={item.id}>{drinks[item.id].quantity} × {item.name} · {drinks[item.id].option}</p>)}
-    <strong>Drinks subtotal · ${subtotal(drinks)}</strong>
+    <strong>Drinks subtotal · ${subtotal(drinks,menu)}</strong>
     <p>Package fees are quoted separately. No payment is taken here.</p>
     <div className="barcode"/>
   </aside>
 }
 
 export default function Booking({details, setDetails, drinks, setDrinks, clear}) {
+  const {packages,menu} = React.useContext(Catalog)
   const [step,setStep] = useState(1)
   const [pending,setPending] = useState(false)
   const [error,setError] = useState('')
@@ -41,7 +44,7 @@ export default function Booking({details, setDetails, drinks, setDrinks, clear})
     if (step < 3) return go(step+1)
     setPending(true)
     try {
-      const confirmation = await post('bookings',{...details,drinks})
+      const confirmation = await post('bookings',{...details,drinks,expectedUSD:subtotal(drinks,menu)})
       setReceipt(confirmation)
       clear()
       window.scrollTo(0,0)

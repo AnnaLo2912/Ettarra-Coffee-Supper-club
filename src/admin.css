@@ -77,3 +77,9 @@
 .moderate img {width:120px;aspect-ratio:1;object-fit:cover}
 .moderate h3 {font-size:22px;margin-block:10px}
 @media(max-width:650px){.moderate article {flex-direction:column}}
+.catalogEditor {display:grid;gap:24px;background:white;border:var(--line);padding:clamp(16px,3vw,42px)}
+.catalogEditor fieldset {min-width:0;padding:14px;border:var(--line)}
+.catalogEditor fieldset div {display:grid;grid-template-columns:1fr 2fr 130px;gap:14px;margin-bottom:14px}
+.catalogEditor label {min-width:0}
+.catalogEditor button {justify-self:start}
+@media(max-width:830px){.catalogEditor fieldset div {grid-template-columns:minmax(0,1fr)}}

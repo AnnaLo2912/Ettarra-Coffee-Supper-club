@@ -1,8 +1,10 @@
 import React from 'react'
-import {menu,subtotal} from '../shared/catalog'
+import {subtotal} from '../shared/catalog'
+import {Catalog} from './Catalog'
 import {Arrow} from './Landing'
 
 export default function Menu({drinks, setDrinks, start}) {
+  const {menu} = React.useContext(Catalog)
   const [choices, setChoices] = React.useState({})
   return <section id="menu" className="menu section">
     <h2>Pick your <em>poison</em></h2>
@@ -33,7 +35,7 @@ export default function Menu({drinks, setDrinks, start}) {
         </article>
       })}
     </div>
-    <div className="total"><strong aria-live="polite">Drinks subtotal · ${subtotal(drinks)}</strong>
+    <div className="total"><strong aria-live="polite">Drinks subtotal · ${subtotal(drinks,menu)}</strong>
       {start && <button type="button" className="pop" onClick={() => start()}>Start booking <Arrow/></button>}
     </div>
   </section>

@@ -5,7 +5,7 @@ import {randomUUID} from 'node:crypto'
 import {MongoClient} from 'mongodb'
 import {createApp} from '../server/api.js'
 
-test('local MongoDB stores a booking and a unique member, rejecting invalid input', async t => {
+test('MongoDB handles member access, stories, staff updates and booking prices', async t => {
   const client = new MongoClient('mongodb://127.0.0.1:27017',{serverSelectionTimeoutMS:3000})
   await client.connect()
   const db = client.db('ettara_test_' + randomUUID().replaceAll('-',''))
@@ -72,6 +72,22 @@ test('local MongoDB stores a booking and a unique member, rejecting invalid inpu
   assert.equal(data.members.length,1)
   assert.equal(data.subscribers.length,1)
   assert.equal(data.members[0].hash,undefined)
+  const updateCatalog = value => fetch(base+'/catalog',{
+    method:'PUT',headers:{cookie,'Content-Type':'application/json'},body:JSON.stringify(value)
+  })
+  const {catalog} = data
+  catalog.menu[0].price = -1
+  assert.equal((await updateCatalog(catalog)).status,400)
+  catalog.menu[0].price = 16
+  catalog.packages[0].name = 'Studio'
+  assert.equal((await updateCatalog(catalog)).status,200)
+  const live = await (await fetch('http://127.0.0.1:'+server.address().port+'/api/catalog')).json()
+  assert.equal(live.packages[0].name,'Studio')
+  const booking = {name:'Jules',email,packageId:'board',date:'2099-01-01',time:'19:00',
+    guests:2,drinks:{nitro:{option:'Original',quantity:2}}}
+  assert.equal((await send('bookings',{...booking,expectedUSD:24})).status,409)
+  assert.equal((await send('bookings',{...booking,expectedUSD:32})).status,201)
+  assert.equal((await db.collection('bookings').findOne({packageId:'board'})).drinksUSD,32)
   const moderate = hidden => fetch(base+'/stories/'+first._id,{
     method:'PATCH',headers:{cookie,'Content-Type':'application/json'},body:JSON.stringify({hidden})
   })
@@ -88,7 +104,8 @@ test('local MongoDB stores a booking and a unique member, rejecting invalid inpu
   assert.equal((await change('invalid')).status,400)
   assert.equal((await change('confirmed')).status,200)
   assert.equal((await change('declined')).status,409)
-  assert.equal((await (await overview()).json()).events[0].status,'confirmed')
+  const refreshed = await (await overview()).json()
+  assert.equal(refreshed.events.find(event => event._id === reference).status,'confirmed')
   await fetch(base + '/logout',{method:'POST',headers:{cookie,'Content-Type':'application/json'},body:'{}'})
   assert.equal((await overview()).status,401)
 })

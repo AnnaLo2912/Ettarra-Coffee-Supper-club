@@ -3,9 +3,10 @@ import {menu, packages, timeLabel} from '../shared/catalog'
 import {Arrow, Logo} from './Landing'
 import './admin.css'
 import {sampleStories} from '../shared/stories'
+import {CatalogEditor,defaults} from './Catalog'
 
 const statuses = {requested:'Pending',waitlisted:'Waitlisted',confirmed:'Confirmed',declined:'Declined'}
-const title = event => packages.find(p => p.id === event.packageId)?.name || event.packageId
+const title = event => event.packageName || packages.find(p => p.id === event.packageId)?.name || event.packageId
 const dateText = date => new Date(date).toLocaleDateString('en-US',{
   month:'short',day:'numeric',year:'numeric',timeZone:'UTC'
 })
@@ -54,7 +55,7 @@ function Ticket({event,save,busy}) {
       {event.notes && <p className="staffNote">{event.notes}</p>}
     </div>
     <div className="ticketLine">
-      {event.items.length ? event.items.map(item => <p key={item.id}>{item.quantity} × {menu.find(d => d.id === item.id)?.name || item.id} · {item.option}</p>) : <p>No drinks selected</p>}
+      {event.items.length ? event.items.map(item => <p key={item.id}>{item.quantity} × {item.name || menu.find(d => d.id === item.id)?.name || item.id} · {item.option}</p>) : <p>No drinks selected</p>}
       <strong>Drinks subtotal · ${event.drinksUSD}</strong>
     </div>
     <label>Booking status
@@ -141,7 +142,7 @@ export default function Admin({demo}) {
     } finally {setBusy(false)}
   }
   async function load() {
-    setRecords(demo ? {...(await import('./demo')).sample,stories:sampleStories} : await request('overview'))
+    setRecords(demo ? {...(await import('./demo')).sample,stories:sampleStories,catalog:defaults} : await request('overview'))
   }
   useEffect(() => {run(load,true)},[])
   const login = password => run(async () => {
@@ -151,6 +152,12 @@ export default function Admin({demo}) {
   const logout = () => run(async () => {
     await request('logout','POST',{})
     setRecords(null)
+  })
+  const saveCatalog = draft => run(async () => {
+    const catalog = demo ? draft : await request('catalog','PUT',draft)
+    setRecords({...records,catalog})
+    setNotice(demo ? 'Demo catalog updated.' : 'Catalog saved. New prices are live.')
+    window.scrollTo(0,0)
   })
   const toggleStory = story => run(async () => {
     const hidden = !story.hidden
@@ -175,10 +182,11 @@ export default function Admin({demo}) {
         {error && <p className="staffMessage" role="alert">{error}</p>}
         {notice && <p className="staffMessage" role="status">{notice}</p>}
         <div className="staffTabs">
-          {['Bookings & members','Stories'].map(name =>
+          {['Bookings & members','Stories','Events & menu'].map(name =>
             <button key={name} aria-pressed={tab === name} onClick={() => {setTab(name);setNotice('');setError('')}}>{name}</button>)}
         </div>
-        {tab === 'Stories' ? <section className="moderate">
+        {tab === 'Events & menu' ? <CatalogEditor value={records.catalog || defaults} save={saveCatalog} busy={busy}/> :
+          tab === 'Stories' ? <section className="moderate">
           <div className="staffTools"><h2>Club stories</h2>
             <button disabled={busy} onClick={() => run(load)}>{demo ? 'Reset demo' : 'Refresh'}</button>
           </div>

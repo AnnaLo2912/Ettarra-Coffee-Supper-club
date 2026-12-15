@@ -1,5 +1,5 @@
 import React, {useState} from 'react'
-import {packages} from '../shared/catalog'
+import {Catalog} from './Catalog'
 import {post} from './api'
 
 export function Arrow({diagonal = false}) {
@@ -64,6 +64,7 @@ export function Hero({start}) {
 }
 
 export function Events({start}) {
+  const {packages} = React.useContext(Catalog)
   return <section className="events section" id="events">
     <div className="sectionTitle"><h2>Host your<br/><span>vibes</span></h2>
       <p>Full space buyouts, intimate tastings, or board-room takeovers. We curate the coffee, you bring the guests.</p>

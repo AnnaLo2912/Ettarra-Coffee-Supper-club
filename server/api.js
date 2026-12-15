@@ -1,6 +1,7 @@
 import express from 'express'
 import {adminRouter} from './admin.js'
 import {communityRouter} from './community.js'
+import {readCatalog} from './catalog.js'
 import {cleanEmail, parseBooking} from './validation.js'
 
 export async function createApp(db, adminPassword = process.env.ADMIN_PASSWORD) {
@@ -11,9 +12,12 @@ export async function createApp(db, adminPassword = process.env.ADMIN_PASSWORD) 
   app.use(express.json({limit: '16kb'}))
   app.use('/api/admin', adminRouter(db,adminPassword))
   app.use('/api/community', await communityRouter(db))
+  app.get('/api/catalog',async (req,res) => res.json(await readCatalog(db)))
   app.post('/api/bookings', async (req, res) => {
-    const {booking, error} = parseBooking(req.body)
+    const {booking, error} = parseBooking(req.body,await readCatalog(db))
     if (error) return res.status(400).json({error})
+    if (req.body.expectedUSD !== undefined && booking.drinksUSD !== req.body.expectedUSD)
+      return res.status(409).json({error:'The menu price changed. Reload and review your selections before submitting.'})
     const {insertedId} = await db.collection('bookings').insertOne(booking)
     res.status(201).json({reference: insertedId.toString(), status: booking.status})
   })

@@ -1,4 +1,4 @@
-import {menu, scheduleError, subtotal} from '../shared/catalog.js'
+import {menu, packages, scheduleError, subtotal} from '../shared/catalog.js'
 
 export function cleanEmail(value) {
   if (typeof value !== 'string') return null
@@ -6,7 +6,7 @@ export function cleanEmail(value) {
   return email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : null
 }
 
-export function parseBooking(body) {
+export function parseBooking(body, catalog = {menu,packages}) {
   if (!body || typeof body !== 'object') return {error: 'Booking details are required.'}
   const {packageId, date, time, guests, drinks, name, notes = ''} = body
   const error = scheduleError(body)
@@ -20,14 +20,15 @@ export function parseBooking(body) {
     return {error: 'Invalid drinks list.'}
   const items = []
   for (const [id, selection] of Object.entries(drinks)) {
-    const item = menu.find(drink => drink.id === id)
+    const item = catalog.menu.find(drink => drink.id === id)
     const {quantity, option} = selection || {}
     if (!item || !Number.isInteger(quantity) || quantity < 1 || quantity > 999 || !item.options.includes(option))
       return {error: 'Check your drink selections.'}
-    items.push({id, quantity, option, unitPrice: item.price})
+    items.push({id, name:item.name, quantity, option, unitPrice: item.price})
   }
   return {booking: {
-    packageId, date, time, guests, items, drinksUSD: subtotal(drinks),
+    packageId, packageName:catalog.packages.find(p => p.id === packageId).name,
+    date, time, guests, items, drinksUSD: subtotal(drinks,catalog.menu),
     name: name.trim(), email, notes: notes.trim(),
     status: packageId === 'master' ? 'waitlisted' : 'requested', createdAt: new Date()
   }}

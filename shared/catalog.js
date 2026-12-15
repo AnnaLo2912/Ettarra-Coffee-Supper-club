@@ -13,7 +13,7 @@ export const menu = [
 
 export const times = ['19:00', '20:00', '21:00']
 export const timeLabel = time => (Number(time.slice(0, 2)) - 12) + ':00 PM'
-export const subtotal = drinks => menu.reduce((sum, item) =>
+export const subtotal = (drinks,items = menu) => items.reduce((sum, item) =>
   sum + item.price * (drinks[item.id]?.quantity || 0), 0)
 
 export function venueTime(now = new Date()) {

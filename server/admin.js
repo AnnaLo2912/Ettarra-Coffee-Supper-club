@@ -1,6 +1,7 @@
 import {Router} from 'express'
 import {createHash, randomBytes, timingSafeEqual} from 'node:crypto'
 import {ObjectId} from 'mongodb'
+import {parseCatalog,readCatalog} from './catalog.js'
 
 const digest = text => createHash('sha256').update(text).digest()
 const lifetime = 60 * 60 * 1000
@@ -56,12 +57,19 @@ export function adminRouter(db, password) {
   router.get('/overview', async (req,res) => {
     const [events,members,subscribers,stories] = await Promise.all([
       bookings.find({}, {projection:{name:1,email:1,guests:1,date:1,time:1,packageId:1,
-        notes:1,status:1,items:1,drinksUSD:1}}).sort({_id:-1}).toArray(),
+        notes:1,status:1,items:1,drinksUSD:1,packageName:1}}).sort({_id:-1}).toArray(),
       db.collection('accounts').find({}, {projection:{name:1,email:1,joinedAt:1}}).sort({joinedAt:-1}).toArray(),
       db.collection('members').find({}, {projection:{email:1,joinedAt:1}}).sort({joinedAt:-1}).toArray(),
       db.collection('stories').find({}, {projection:{accountId:0}}).sort({createdAt:-1}).toArray()
     ])
-    res.json({events,members,subscribers,stories})
+    res.json({events,members,subscribers,stories,catalog:await readCatalog(db)})
+  })
+
+  router.put('/catalog',async (req,res) => {
+    const catalog = parseCatalog(req.body)
+    if (!catalog) return res.status(400).json({error:'Check names, descriptions and whole-dollar prices.'})
+    await db.collection('settings').updateOne({_id:'catalog'},{$set:catalog},{upsert:true})
+    res.json(catalog)
   })
 
   router.patch('/stories/:id',async (req,res) => {
