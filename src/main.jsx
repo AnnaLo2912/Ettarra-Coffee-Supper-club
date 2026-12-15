@@ -25,8 +25,9 @@ function App() {
     if (section) section.scrollIntoView()
     else window.scrollTo(0,0)
   },[hash])
-  function start(packageId = details.packageId) {
-    setDetails({...details,packageId})
+  function start(packageId = details.packageId, tasting = false) {
+    setDetails({...details,packageId,notes:tasting ? 'Private V60 tasting' : details.notes})
+    if (tasting && !drinks.flight) setDrinks({...drinks,flight:{option:'Original',quantity:1}})
     location.hash = 'booking'
   }
   return <div id="home">

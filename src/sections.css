@@ -18,6 +18,9 @@ h3 {font-size:clamp(24px,2.7vw,56px)}
 .board .number {margin-bottom:auto}
 .social {background:var(--coral);color:var(--ink)}
 .master {background:var(--lime);color:var(--ocean)}
+#tastings {margin-top:5vw;padding-top:4vw;border-top:2px solid white}
+#tastings p {max-width:26em}
+#tastings button {flex-shrink:0}
 .menu {background:white;color:var(--ink)}
 .menu h2 {color:var(--ocean)}
 .menu>p,.booking>p,footer p {margin:18px 0 32px;font-size:1.1em}

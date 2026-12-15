@@ -19,7 +19,7 @@ export function Header() {
     <nav onClick={e => {if (e.target.closest('a')) setOpen(false)}}>
       <Logo/>
       <div id="links" className={open ? 'links open' : 'links'}>
-        <a href="#events">Book events</a><a href="#menu">Coffee menu</a>
+        <a href="#events">Book events</a><a href="#menu">Coffee menu</a><a href="#tastings">Private tastings</a>
       </div>
       <button className="toggle" aria-label="Toggle navigation" aria-expanded={open} aria-controls="links" onClick={() => setOpen(!open)}>{open ? '×' : '☰'}</button>
     </nav>
@@ -71,6 +71,9 @@ export function Events({start}) {
         <div><h3>{event.name}</h3><p>{event.detail}</p></div>
         <button onClick={() => start(event.id)}>{['Request space','Book now','Join waitlist'][i]} <Arrow diagonal/></button>
       </article>)}
+    </div>
+    <div id="tastings"><h3>Private tastings</h3><p>Explore three single origins with a guided V60 flight for your group.</p>
+      <button className="pop" onClick={() => start('board', true)}>Plan a tasting <Arrow diagonal/></button>
     </div>
   </section>
 }
