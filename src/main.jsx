@@ -3,7 +3,7 @@ import {createRoot} from 'react-dom/client'
 import '@fontsource/archivo-black/latin-400.css'
 import '@fontsource/space-grotesk/latin-600.css'
 import '@fontsource/space-grotesk/latin-700.css'
-import {Header, Hero, Events} from './Landing'
+import {Header, Hero, Events, Footer} from './Landing'
 import Menu from './Menu'
 import Booking from './Booking'
 import './styles.css'
@@ -36,6 +36,7 @@ function App() {
       <Booking {...{details,setDetails,drinks,setDrinks}} clear={() => {setDetails(initial);setDrinks({})}}/> :
       <><Hero start={start}/><Events start={start}/><Menu {...{drinks,setDrinks,start}}/></>}
     </main>
+    <Footer/>
   </div>
 }
 

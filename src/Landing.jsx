@@ -1,5 +1,6 @@
 import React, {useState} from 'react'
 import {packages} from '../shared/catalog'
+import {post} from './api'
 
 export function Arrow({diagonal = false}) {
   return <svg className="arrow" aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="3.5">
@@ -21,6 +22,7 @@ export function Header() {
       <div id="links" className={open ? 'links open' : 'links'}>
         <a href="#events">Book events</a><a href="#menu">Coffee menu</a><a href="#tastings">Private tastings</a>
       </div>
+      <a className="join display" href="#club">Join the club <Arrow diagonal/></a>
       <button className="toggle" aria-label="Toggle navigation" aria-expanded={open} aria-controls="links" onClick={() => setOpen(!open)}>{open ? '×' : '☰'}</button>
     </nav>
   </>
@@ -76,4 +78,26 @@ export function Events({start}) {
       <button className="pop" onClick={() => start('board', true)}>Plan a tasting <Arrow diagonal/></button>
     </div>
   </section>
+}
+
+export function Footer() {
+  const [status,setStatus] = useState('')
+  async function join(event) {
+    event.preventDefault()
+    const form = event.currentTarget
+    setStatus('Joining…')
+    try {
+      await post('members',{email:form.email.value})
+      setStatus('You’re on the club list!')
+      form.reset()
+    } catch (error) {setStatus(error.message)}
+  }
+  return <footer id="club" className="section">
+    <div><h2>Never sleep<br/>alone.</h2><p>Join the club for event and tasting updates.</p>
+      <form onSubmit={join}><input type="email" name="email" placeholder="Your email address" aria-label="Club email address" required maxLength="254"/>
+        <button disabled={status === 'Joining…'}>Join <Arrow/></button></form>
+      <div role="status">{status}</div>
+    </div>
+    <div><Logo/><p>144 Wythe Ave<br/>Brooklyn, NY 11211</p><p>Mon–Sun / 8 AM – Midnight</p><a href="#home">Back to top ↑</a></div>
+  </footer>
 }

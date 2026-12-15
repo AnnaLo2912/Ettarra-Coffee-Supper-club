@@ -40,6 +40,11 @@ h3 {font-size:clamp(24px,2.7vw,56px)}
 .counter button {min-height:42px;border:0;font-size:18px}
 .total,.actions {margin-top:36px}
 .total strong {font-size:clamp(18px,1.8vw,38px)}
+footer {background:var(--ink);color:white;align-items:start}
+footer h2 {font-size:5vw;color:var(--lime)}
+footer form {display:flex;margin-bottom:15px}
+footer input {flex:1;min-width:0}
+footer button {background:var(--lime)}
 .booking {min-height:80vh;padding-block:4vw 7vw}
 .booking h1 {font-size:7.6vw}
 .booking .menu {padding:0;background:transparent;margin-top:28px}
@@ -78,6 +83,7 @@ legend {font-size:22px}
   .board {min-height:360px}
   .board h3,footer h2 {font-size:9vw}
   #tastings {padding-top:36px;margin-top:48px}
+  footer>div {width:100%}
   .actions {gap:10px}
   .actions button {padding:14px 10px;font-size:14px;gap:7px}
 }
