@@ -72,6 +72,13 @@ test('local MongoDB stores a booking and a unique member, rejecting invalid inpu
   assert.equal(data.members.length,1)
   assert.equal(data.subscribers.length,1)
   assert.equal(data.members[0].hash,undefined)
+  const moderate = hidden => fetch(base+'/stories/'+first._id,{
+    method:'PATCH',headers:{cookie,'Content-Type':'application/json'},body:JSON.stringify({hidden})
+  })
+  assert.equal((await moderate(true)).status,200)
+  assert.ok(!(await feed()).stories.some(s => s._id === first._id))
+  assert.equal((await moderate(false)).status,200)
+  assert.equal((await feed()).stories[0]._id,first._id)
   assert.equal(data.events[0]._id,reference)
   const change = (status, auth = cookie) => fetch(base + '/bookings/' + reference,{
     method:'PATCH',headers:{cookie:auth,'Content-Type':'application/json'},

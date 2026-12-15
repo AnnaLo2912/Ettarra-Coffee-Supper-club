@@ -54,13 +54,24 @@ export function adminRouter(db, password) {
   })
 
   router.get('/overview', async (req,res) => {
-    const [events,members,subscribers] = await Promise.all([
+    const [events,members,subscribers,stories] = await Promise.all([
       bookings.find({}, {projection:{name:1,email:1,guests:1,date:1,time:1,packageId:1,
         notes:1,status:1,items:1,drinksUSD:1}}).sort({_id:-1}).toArray(),
       db.collection('accounts').find({}, {projection:{name:1,email:1,joinedAt:1}}).sort({joinedAt:-1}).toArray(),
-      db.collection('members').find({}, {projection:{email:1,joinedAt:1}}).sort({joinedAt:-1}).toArray()
+      db.collection('members').find({}, {projection:{email:1,joinedAt:1}}).sort({joinedAt:-1}).toArray(),
+      db.collection('stories').find({}, {projection:{accountId:0}}).sort({createdAt:-1}).toArray()
     ])
-    res.json({events,members,subscribers})
+    res.json({events,members,subscribers,stories})
+  })
+
+  router.patch('/stories/:id',async (req,res) => {
+    const {id} = req.params
+    const hidden = req.body?.hidden
+    if (typeof hidden !== 'boolean') return res.status(400).json({error:'Choose a visibility setting.'})
+    const result = await db.collection('stories').updateOne(
+      {_id:ObjectId.isValid(id) ? new ObjectId(id) : id},{$set:{hidden}})
+    if (!result.matchedCount) return res.status(404).json({error:'Story not found.'})
+    res.json({hidden})
   })
 
   router.patch('/bookings/:id', async (req,res) => {

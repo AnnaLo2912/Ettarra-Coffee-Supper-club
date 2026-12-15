@@ -70,3 +70,10 @@
   .staffMessage {top:64px}
   .staffEntry form {padding:20px}
 }
+.staffTabs {display:flex;gap:12px;flex-wrap:wrap;margin-bottom:28px}
+.staffTabs button[aria-pressed=true] {background:var(--ocean);color:white}
+.moderate article {display:flex;gap:18px;align-items:start;background:white;border:var(--line);padding:18px;margin-bottom:16px;overflow-wrap:anywhere}
+.moderate article div {flex:1}
+.moderate img {width:120px;aspect-ratio:1;object-fit:cover}
+.moderate h3 {font-size:22px;margin-block:10px}
+@media(max-width:650px){.moderate article {flex-direction:column}}

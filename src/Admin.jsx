@@ -2,6 +2,7 @@ import React, {useEffect, useState} from 'react'
 import {menu, packages, timeLabel} from '../shared/catalog'
 import {Arrow, Logo} from './Landing'
 import './admin.css'
+import {sampleStories} from '../shared/stories'
 
 const statuses = {requested:'Pending',waitlisted:'Waitlisted',confirmed:'Confirmed',declined:'Declined'}
 const title = event => packages.find(p => p.id === event.packageId)?.name || event.packageId
@@ -125,6 +126,7 @@ function Dashboard({records,save,refresh,busy,demo}) {
 }
 
 export default function Admin({demo}) {
+  const [tab,setTab] = useState('Bookings & members')
   const [records,setRecords] = useState(null)
   const [busy,setBusy] = useState(true)
   const [error,setError] = useState('')
@@ -139,7 +141,7 @@ export default function Admin({demo}) {
     } finally {setBusy(false)}
   }
   async function load() {
-    setRecords(demo ? (await import('./demo')).sample : await request('overview'))
+    setRecords(demo ? {...(await import('./demo')).sample,stories:sampleStories} : await request('overview'))
   }
   useEffect(() => {run(load,true)},[])
   const login = password => run(async () => {
@@ -149,6 +151,12 @@ export default function Admin({demo}) {
   const logout = () => run(async () => {
     await request('logout','POST',{})
     setRecords(null)
+  })
+  const toggleStory = story => run(async () => {
+    const hidden = !story.hidden
+    if (!demo) await request('stories/'+story._id,'PATCH',{hidden})
+    setRecords({...records,stories:records.stories.map(s => s._id === story._id ? {...s,hidden} : s)})
+    setNotice(hidden ? 'Story hidden from the public page.' : 'Story restored.')
   })
   const save = (event,status) => run(async () => {
     if (!demo) await request('bookings/' + event._id,'PATCH',{status,previous:event.status})
@@ -166,7 +174,22 @@ export default function Admin({demo}) {
       {records ? <>
         {error && <p className="staffMessage" role="alert">{error}</p>}
         {notice && <p className="staffMessage" role="status">{notice}</p>}
-        <Dashboard {...{records,save,busy,demo}} refresh={() => run(load)}/>
+        <div className="staffTabs">
+          {['Bookings & members','Stories'].map(name =>
+            <button key={name} aria-pressed={tab === name} onClick={() => {setTab(name);setNotice('');setError('')}}>{name}</button>)}
+        </div>
+        {tab === 'Stories' ? <section className="moderate">
+          <div className="staffTools"><h2>Club stories</h2>
+            <button disabled={busy} onClick={() => run(load)}>{demo ? 'Reset demo' : 'Refresh'}</button>
+          </div>
+          {!records.stories?.length && <p>No stories yet.</p>}
+          {records.stories?.map(story => <article key={story._id}>
+            <img src={'/images/'+story.cover+'.jpg'} alt=""/>
+            <div><p>{story.author} · {dateText(story.date)} · {story.hidden ? 'Hidden' : 'Public'} {story.sample && '· Sample'}</p>
+              <h3>{story.title}</h3><p>{story.body}</p></div>
+            <button disabled={busy} onClick={() => toggleStory(story)}>{story.hidden ? 'Restore' : 'Hide'}</button>
+          </article>)}
+        </section> : <Dashboard {...{records,save,busy,demo}} refresh={() => run(load)}/>}
       </> : <SignIn {...{login,busy,error}}/>}
     </main>
   </div>
