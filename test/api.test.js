@@ -88,11 +88,26 @@ test('MongoDB handles member access, stories, staff updates and booking prices',
   assert.equal((await updateCatalog(catalog)).status,200)
   const live = await (await fetch('http://127.0.0.1:'+server.address().port+'/api/catalog')).json()
   assert.equal(live.packages[0].name,'Studio')
+  await db.collection('settings').updateOne({_id:'catalog'},{$set:{menu:live.menu.slice(0,4)}})
+  const expanded = (await (await overview()).json()).catalog
+  assert.equal(expanded.menu[0].price,16)
+  assert.equal(expanded.menu.length,8)
+  assert.equal(expanded.packages[0].name,'Studio')
+  const tasting = {name:'Jules',email,packageId:'board',date:'2099-02-10',time:'20:00',guests:4,
+    notes:'Private V60 tasting',expectedUSD:52,drinks:{
+      flight:{option:'Original',quantity:1},latte:{option:'Oat milk',quantity:1},
+      espresso:{option:'Decaf',quantity:1},citrus:{option:'Unsweetened',quantity:1},
+      cocoa:{option:'No marshmallows',quantity:1}
+    }}
+  assert.equal((await send('bookings',tasting)).status,201)
+  const savedTasting = await db.collection('bookings').findOne({notes:tasting.notes})
+  assert.equal(savedTasting.drinksUSD,52)
+  assert.equal(savedTasting.items.length,5)
   const booking = {name:'Jules',email,packageId:'board',date:'2099-01-01',time:'19:00',
     guests:2,drinks:{nitro:{option:'Original',quantity:2}}}
   assert.equal((await send('bookings',{...booking,expectedUSD:24})).status,409)
   assert.equal((await send('bookings',{...booking,expectedUSD:32})).status,201)
-  assert.equal((await db.collection('bookings').findOne({packageId:'board'})).drinksUSD,32)
+  assert.equal((await db.collection('bookings').findOne({packageId:'board',date:booking.date})).drinksUSD,32)
   const moderate = hidden => fetch(base+'/stories/'+first._id,{
     method:'PATCH',headers:{cookie,'Content-Type':'application/json'},body:JSON.stringify({hidden})
   })
