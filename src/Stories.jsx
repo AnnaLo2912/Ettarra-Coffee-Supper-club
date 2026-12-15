@@ -72,7 +72,7 @@ export default function Stories({club}) {
     }).catch(() => {
       if (controller.signal.aborted) return
       setStories(sampleStories)
-      setMessage('Showing sample stories. Connect to the full site for live posts.')
+      setMessage('We couldn’t load member posts. Showing sample stories for now.')
     })
     return () => controller.abort()
   },[])

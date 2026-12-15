@@ -18,7 +18,7 @@ async function request(path, method = 'GET', data) {
   const result = await response.json().catch(() => null)
   if (!response.ok || !result) {
     const error = new Error(response.status === 404 || !result
-      ? 'Start or restart the full site with npm run dev to use staff sign-in.'
+      ? 'Staff access is temporarily unavailable. Please try again shortly.'
       : result.error)
     error.status = response.status
     throw error

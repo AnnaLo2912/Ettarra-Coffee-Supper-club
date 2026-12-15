@@ -7,13 +7,25 @@ export function useMembership() {
   const [member,setMember] = useState(null)
   const [ready,setReady] = useState(false)
   const [offline,setOffline] = useState(false)
+  const [attempt,setAttempt] = useState(0)
   useEffect(() => {
-    fetch('/api/community/me').then(res => res.json()).then(data => {
-      if (!('member' in data)) throw new Error()
+    const controller = new AbortController()
+    setReady(false)
+    setOffline(false)
+    fetch('/api/community/me',{signal:controller.signal,cache:'no-store'}).then(res => {
+      if (!res.ok) throw new Error()
+      return res.json()
+    }).then(data => {
+      if (!data || typeof data !== 'object' || !('member' in data)) throw new Error()
       setMember(data.member)
-    }).catch(() => setOffline(true)).finally(() => setReady(true))
-  },[])
-  return {member,setMember,ready,offline}
+    }).catch(() => {
+      if (!controller.signal.aborted) setOffline(true)
+    }).finally(() => {
+      if (!controller.signal.aborted) setReady(true)
+    })
+    return () => controller.abort()
+  },[attempt])
+  return {member,setMember,ready,offline,retry:() => setAttempt(a => a+1)}
 }
 
 export default function Club({club,afterJoin = '#home'}) {
@@ -44,7 +56,10 @@ export default function Club({club,afterJoin = '#home'}) {
       <form onSubmit={submit} className="clubForm">
         <div className="eyebrow">Member access ✳ Brooklyn</div>
         {!ready ? <p>Checking membership…</p> : offline ?
-          <p role="alert">Membership requires the full site. Start it with npm run dev and open the server address.</p> :
+          <>
+            <p role="alert">We couldn’t reach the club. Please try again in a moment.</p>
+            <button type="button" className="pop" onClick={club.retry}>Try again <Arrow/></button>
+          </> :
           member ? <>
             <h2>Hi, {member.name}!</h2>
             <p>Signed in as {member.email}</p>
