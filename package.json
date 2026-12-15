@@ -1,0 +1,27 @@
+{
+  "name": "ettara-coffee-super-club",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "frontend": "vite --port 5173 --strictPort",
+    "preview": "vite preview --port 4173 --strictPort",
+    "dev": "node --env-file-if-exists=.env server/index.js --dev",
+    "build": "vite build",
+    "start": "node --env-file-if-exists=.env server/index.js",
+    "test": "node --test test/booking.test.js",
+    "test:api": "node --test test/api.test.js"
+  },
+  "dependencies": {
+    "@fontsource/archivo-black": "^5.3.1",
+    "@fontsource/space-grotesk": "^5.3.1",
+    "express": "^5.3.0",
+    "mongodb": "^7.10.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "rollup": "npm:@rollup/wasm-node@^4.71.1",
+    "vite": "^7.3.8"
+  },
+  "overrides": {}
+}
