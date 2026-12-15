@@ -30,7 +30,7 @@ function SignIn({login, busy, error}) {
     <form onSubmit={e => {e.preventDefault(); login(e.currentTarget.elements.password.value)}}>
       <div className="eyebrow">Brooklyn HQ / Staff access</div>
       <h1>Club <em>admin</em></h1>
-      <p>Review event requests and manage the club mailing list.</p>
+      <p>Review event requests, club members and mailing list signups.</p>
       <label>Staff password<input name="password" type="password" autoComplete="current-password" required/></label>
       {error && <p role="alert">{error}</p>}
       <button className="pop" disabled={busy}>{busy ? 'Connecting…' : 'Sign in'} <Arrow/></button>
@@ -70,14 +70,16 @@ function Dashboard({records,save,refresh,busy,demo}) {
   const [view,setView] = useState('all')
   const [query,setQuery] = useState('')
   const [id,setId] = useState('')
-  const {events,members} = records
+  const [mailing,setMailing] = useState(false)
+  const {events,members,subscribers = []} = records
   const isMembers = view === 'members'
   const matches = text => text.toLowerCase().includes(query.trim().toLowerCase())
-  const rows = isMembers ? members.filter(m => matches(m.email)) : events.filter(e =>
+  const rows = isMembers ? (mailing ? subscribers : members).filter(m => matches([m.name,m.email].join(' '))) : events.filter(e =>
     (view === 'all' || view === e.status) && matches([e.name,e.email,title(e),e._id,e.date].join(' ')))
   const selected = rows.find(e => e._id === id) || rows[0]
   function switchView(value) {
     setView(value)
+    setMailing(false)
     setQuery('')
     setId('')
   }
@@ -97,6 +99,7 @@ function Dashboard({records,save,refresh,busy,demo}) {
       <section>
         <div className="staffTools">
           <h2>{isMembers ? 'Club members' : 'Bookings'}</h2>
+          {isMembers && <button onClick={() => {setMailing(!mailing);setQuery('')}}>{mailing ? 'Member accounts' : 'Mailing list'}</button>}
           {!isMembers && <select aria-label="Filter bookings" value={view} onChange={e => switchView(e.target.value)}>
             <option value="all">All statuses</option>
             {Object.entries(statuses).map(([key,label]) => <option key={key} value={key}>{label}</option>)}
@@ -104,11 +107,11 @@ function Dashboard({records,save,refresh,busy,demo}) {
         </div>
         <input type="search" value={query} onChange={e => setQuery(e.target.value)} aria-label="Search records"
           placeholder={isMembers ? 'Search by email' : 'Search by name, email, package or reference'}/>
-        {isMembers && <p className="listHint">Mailing list · Most recent signups first</p>}
+        {isMembers && <p className="listHint">{mailing ? 'Mailing list' : 'Member accounts'} · Most recent signups first</p>}
         {!rows.length && <p className="empty">{query ? 'No results. Try a different search.' : isMembers ? 'No email signups yet.' : 'No bookings in this view.'}</p>}
         <div className="rowList">
           {rows.map(row => isMembers ?
-            <div key={row._id} className="member"><a href={'mailto:' + encodeURIComponent(row.email).replace('%40','@')}>{row.email}</a><span>Joined {dateText(row.joinedAt)}</span></div> :
+            <div key={row._id} className="member"><div>{row.name && <p>{row.name}</p>}<a href={'mailto:' + encodeURIComponent(row.email).replace('%40','@')}>{row.email}</a></div><span>Joined {dateText(row.joinedAt)}</span></div> :
             <button key={row._id} className="bookingRow" aria-pressed={selected._id === row._id} onClick={() => setId(row._id)}>
               <span><strong>{row.name}</strong><small>{title(row)} · {row.guests} guests</small>
                 <small>{dateText(row.date)} · {timeLabel(row.time)} ET</small></span>

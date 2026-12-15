@@ -35,6 +35,21 @@ test('local MongoDB stores a booking and a unique member, rejecting invalid inpu
   assert.equal(bookings[0]._id.toString(),reference)
   assert.equal(bookings[0].drinksUSD,72)
 
+  const details = {name:'Jules', email, password:randomUUID()}
+  const joined = await send('community/join',details)
+  assert.equal(joined.status,201)
+  assert.equal((await send('community/join',details)).status,409)
+  assert.equal((await send('community/login',{...details,password:randomUUID()})).status,401)
+  const memberLogin = await send('community/login',details)
+  assert.equal(memberLogin.status,200)
+  const memberCookie = memberLogin.headers.get('set-cookie').split(';')[0]
+  const community = 'http://127.0.0.1:' + server.address().port + '/api/community'
+  const memberHeaders = {cookie:memberCookie,'Content-Type':'application/json'}
+  const me = () => fetch(community+'/me',{headers:memberHeaders}).then(r => r.json())
+  assert.equal((await me()).member.name,details.name)
+  await fetch(community+'/logout',{method:'POST',headers:memberHeaders,body:'{}'})
+  assert.equal((await me()).member,null)
+
   const base = 'http://127.0.0.1:' + server.address().port + '/api/admin'
   assert.equal((await fetch(base + '/overview')).status,401)
   assert.equal((await send('admin/login',{password:'incorrect'})).status,401)
@@ -44,6 +59,8 @@ test('local MongoDB stores a booking and a unique member, rejecting invalid inpu
   const overview = () => fetch(base + '/overview',{headers:{cookie}})
   const data = await (await overview()).json()
   assert.equal(data.members.length,1)
+  assert.equal(data.subscribers.length,1)
+  assert.equal(data.members[0].hash,undefined)
   assert.equal(data.events[0]._id,reference)
   const change = (status, auth = cookie) => fetch(base + '/bookings/' + reference,{
     method:'PATCH',headers:{cookie:auth,'Content-Type':'application/json'},

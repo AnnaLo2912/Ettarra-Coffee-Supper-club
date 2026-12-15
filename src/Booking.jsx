@@ -53,7 +53,7 @@ export default function Booking({details, setDetails, drinks, setDrinks, clear})
     <p>Save your reference <strong>{receipt.reference}</strong></p>
     <p>Your event date is pending confirmation by the club.</p>
     <a className="pop" href="#home">Back home <Arrow/></a>
-    <p>Want event updates? <a href="#club" onClick={focusSignup}><u>Join the club by email ↗</u></a></p>
+    <p>Want event updates? <a href="#newsletter" onClick={focusSignup}><u>Subscribe by email ↗</u></a></p>
   </section>
   return <form className="booking section" onSubmit={submit}>
     <div className="eyebrow">Step 0{step} / 03 &nbsp; ✳ &nbsp; {waitlist ? 'Waitlist' : 'Event request'}</div>

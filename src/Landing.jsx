@@ -12,7 +12,7 @@ export function Logo() {
   return <a className="logo display" href="#home">Ettara<span>★</span>Club</a>
 }
 
-export function Header() {
+export function Header({member}) {
   const [open, setOpen] = useState(false)
   const strip = <span>Ettara Super Club <i>✳</i> Book now <i>✳</i> Limited slots <i>✳</i></span>
   return <>
@@ -21,8 +21,9 @@ export function Header() {
       <Logo/>
       <div id="links" className={open ? 'links open' : 'links'}>
         <a href="#events">Book events</a><a href="#menu">Coffee menu</a><a href="#tastings">Private tastings</a>
+        <a href="#admin">Admin ↗</a>
       </div>
-      <a className="join display" href="#club" onClick={focusSignup}>Join the club <Arrow diagonal/></a>
+      <a className="join display" href="#club">{member ? 'My club' : 'Join the club'} <Arrow diagonal/></a>
       <button className="toggle" aria-label="Toggle navigation" aria-expanded={open} aria-controls="links" onClick={() => setOpen(!open)}>{open ? '×' : '☰'}</button>
     </nav>
   </>
@@ -82,7 +83,7 @@ export function Events({start}) {
 
 export function focusSignup(event) {
   event.preventDefault()
-  document.getElementById('club').scrollIntoView()
+  document.getElementById('newsletter').scrollIntoView()
   document.getElementById('clubEmail').focus({preventScroll:true})
 }
 
@@ -98,10 +99,10 @@ export function Footer() {
       form.reset()
     } catch (error) {setStatus(error.message)}
   }
-  return <footer id="club" className="section">
-    <div><h2>Join the<br/>club.</h2><p>Sign up for the event and tasting mailing list.<br/>Just your email. No account needed.</p>
+  return <footer id="newsletter" className="section">
+    <div><h2>Club<br/>updates.</h2><p>Sign up for the event and tasting mailing list.<br/>Just your email. No account needed.</p>
       <form onSubmit={join}><input id="clubEmail" type="email" name="email" autoComplete="email" placeholder="Your email address" aria-label="Club email address" required maxLength="254"/>
-        <button disabled={status === 'Joining…'}>Join <Arrow/></button></form>
+        <button disabled={status === 'Joining…'}>Subscribe <Arrow/></button></form>
       <div role="status">{status}</div>
     </div>
     <div><Logo/><p>144 Wythe Ave<br/>Brooklyn, NY 11211</p><p>Mon–Sun / 8 AM – Midnight</p><a href="#home">Back to top ↑</a> · <a href="#admin">Club admin ↗</a></div>

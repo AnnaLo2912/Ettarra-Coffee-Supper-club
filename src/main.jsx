@@ -7,12 +7,14 @@ import {Header, Hero, Events, Footer} from './Landing'
 import Menu from './Menu'
 import Booking from './Booking'
 import Admin from './Admin'
+import Club, {useMembership} from './Club'
 import './styles.css'
 import './sections.css'
 
 const initial = {packageId:'social',date:'',time:'19:00',guests:1,name:'',email:'',notes:''}
 
 function App() {
+  const club = useMembership()
   const [hash,setHash] = useState(location.hash)
   const [details,setDetails] = useState(initial)
   const [drinks,setDrinks] = useState({})
@@ -34,8 +36,8 @@ function App() {
   if (hash === '#admin' || hash === '#admin-demo')
     return <Admin key={hash} demo={hash === '#admin-demo'}/>
   return <div id="home">
-    <Header/>
-    <main>{hash === '#booking' ?
+    <Header member={club.member}/>
+    <main>{hash === '#club' ? <Club club={club}/> : hash === '#booking' ?
       <Booking {...{details,setDetails,drinks,setDrinks}} clear={() => {setDetails(initial);setDrinks({})}}/> :
       <><Hero start={start}/><Events start={start}/><Menu {...{drinks,setDrinks,start}}/></>}
     </main>
