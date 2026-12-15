@@ -1,0 +1,58 @@
+import React, {useState} from 'react'
+
+export function Arrow({diagonal = false}) {
+  return <svg className="arrow" aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="3.5">
+    <path d={diagonal ? 'M5 27 27 5M6 5H27V26' : 'M1 16H29M17 4L29 16 17 28'}/>
+  </svg>
+}
+
+function Logo() {
+  return <a className="logo display" href="#home">Ettara<span>★</span>Club</a>
+}
+
+export function Header() {
+  const [open, setOpen] = useState(false)
+  const strip = <span>Ettara Super Club <i>✳</i> Book now <i>✳</i> Limited slots <i>✳</i></span>
+  return <>
+    <div className="ticker" aria-hidden="true"><div>{Array.from({length: 12}, (_,i) => <React.Fragment key={i}>{strip}</React.Fragment>)}</div></div>
+    <nav onClick={e => {if (e.target.closest('a')) setOpen(false)}}>
+      <Logo/>
+      <div id="links" className={open ? 'links open' : 'links'}>
+      </div>
+      <button className="toggle" aria-label="Toggle navigation" aria-expanded={open} aria-controls="links" onClick={() => setOpen(!open)}>{open ? '×' : '☰'}</button>
+    </nav>
+  </>
+}
+
+function CoffeeStamp() {
+  const points = Array.from({length: 40}, (_,i) => {
+    const r = i % 2 ? 54 : 64
+    return [66 + r * Math.cos(i*Math.PI/20), 66 + r * Math.sin(i*Math.PI/20)].join(',')
+  })
+  return <svg aria-hidden="true" className="stamp" viewBox="0 0 132 132" stroke="currentColor" strokeWidth="3" fill="none">
+    <polygon points={points.join(' ')} fill="var(--lime)"/>
+    <g strokeWidth="4" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M37 55H88Q88 90 63 90T37 55ZM88 59C109 52 106 78 84 76M34 93Q62 100 92 93M52 46C44 40 57 36 51 30M65 46C58 39 72 35 65 27M78 46C70 40 83 36 78 31"/>
+      <path d="M55 63v4m15-4v4m-13 7q6 7 12 0"/>
+    </g>
+  </svg>
+}
+
+export function Hero({start}) {
+  return <section className="hero">
+    <div className="headline">
+      <div className="eyebrow reveal"><span/> Coffee Super Club <b>✳</b> Brooklyn, NY</div>
+      <h1 className="reveal">Brew<br/><em>The</em> Wild</h1>
+      <p className="reveal">Ettara is a high-octane ritual for the hyper-caffeinated soul. We manage the vibes, you manage the moments.</p>
+    </div>
+    <div className="art reveal">
+      <div className="sun"/><div className="stripes"/>
+      <figure>
+        <div className="photo"><img src="/images/cupping.jpg" alt="Two cups of latte art on a sunlit café table" fetchPriority="high"/></div>
+        <figcaption><span><strong className="display">Cupping Rituals</strong><small>Friday night &nbsp; / &nbsp; BK HQ</small></span><span className="barcode"/></figcaption>
+        <CoffeeStamp/>
+      </figure>
+      <svg className="squiggle" viewBox="0 0 180 82" aria-hidden="true"><path d="M5 64 43 18 56 58 97 13 110 52 151 8 170 43" fill="none" stroke="currentColor" strokeWidth="12"/></svg>
+    </div>
+  </section>
+}
