@@ -21,7 +21,7 @@ export function Header({member}) {
       <Logo/>
       <div id="links" className={open ? 'links open' : 'links'}>
         <a href="#events">Book events</a><a href="#menu">Coffee menu</a><a href="#tastings">Private tastings</a>
-        <a href="#admin">Admin ↗</a>
+        <a href="#stories">Stories</a><a href="#admin">Admin ↗</a>
       </div>
       <a className="join display" href="#club">{member ? 'My club' : 'Join the club'} <Arrow diagonal/></a>
       <button className="toggle" aria-label="Toggle navigation" aria-expanded={open} aria-controls="links" onClick={() => setOpen(!open)}>{open ? '×' : '☰'}</button>

@@ -1,0 +1,35 @@
+.journal {min-height:80vh}
+.journalHead,.storyFilters {display:flex;align-items:center;justify-content:space-between;gap:22px;flex-wrap:wrap}
+.journalHead {margin:18px 0}
+.journal h1 {font-size:clamp(42px,7.5vw,135px);margin:0;letter-spacing:-.08em}
+.journal>p {font-size:clamp(16px,1.4vw,24px);overflow-wrap:anywhere}
+.journal [role=status] {padding:12px;background:var(--lime);margin-top:18px}
+.composer {margin:32px auto 0;max-width:800px;background:white;border:var(--line);box-shadow:6px 6px var(--ink)}
+.composer fieldset {padding:0;border:0;min-width:0}
+.coverOptions {display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:12px}
+.coverOptions button {padding:3px;min-width:0}
+.coverOptions img {width:100%;aspect-ratio:1;object-fit:cover}
+.coverOptions button[aria-pressed=true] {background:var(--lime);outline:3px solid var(--ocean)}
+.storyFilters {margin:32px 0 22px;border-top:var(--line);padding-top:22px}
+.storyFilters input[type=search] {width:min(100%,390px)}
+.storyFilters label {display:flex;align-items:center;gap:8px}
+.storyFilters input[type=checkbox] {width:19px;height:19px;accent-color:var(--ocean)}
+.memories {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:30px}
+.memory {background:white;border:var(--line);box-shadow:6px 6px var(--ink);overflow-wrap:anywhere}
+.memory:nth-child(3n+2) {background:var(--lime)}
+.memory:nth-child(3n+3) {background:var(--ocean);color:white}
+.memory .photo {position:relative;aspect-ratio:1.5;border-bottom:var(--line)}
+.memory time {position:absolute;bottom:14px;left:15px;background:var(--coral);padding:5px 12px;transform:rotate(-3deg);border:2px solid var(--ink);font-weight:700;text-transform:uppercase;color:var(--ink)}
+.memoryCopy {padding:24px;display:grid;gap:18px}
+.byline {text-transform:uppercase;font-size:13px;letter-spacing:.08em;font-weight:700}
+.byline b {display:inline-block;background:var(--ink);padding:3px 8px;color:white;margin-left:6px;font-size:11px}
+.memory h2 {font-size:clamp(24px,2.3vw,44px);line-height:1;letter-spacing:-.045em}
+.memory p {white-space:pre-line}
+.memory .textLink {color:inherit;justify-self:start}
+@media(max-width:1040px){.memories {grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){
+  .journal {padding-block:40px}
+  .journal h1 {font-size:11.8vw}
+  .memories {grid-template-columns:minmax(0,1fr)}
+  .coverOptions {grid-template-columns:repeat(3,1fr)}
+}

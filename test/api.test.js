@@ -47,6 +47,17 @@ test('local MongoDB stores a booking and a unique member, rejecting invalid inpu
   const memberHeaders = {cookie:memberCookie,'Content-Type':'application/json'}
   const me = () => fetch(community+'/me',{headers:memberHeaders}).then(r => r.json())
   assert.equal((await me()).member.name,details.name)
+  const memory = {title:'Coffee night',date:'2025-02-10',cover:'flight',body:'A great evening.',author:'Fake name'}
+  const publish = data => fetch(community+'/stories',{method:'POST',headers:memberHeaders,body:JSON.stringify(data)})
+  assert.equal((await send('community/stories',memory)).status,401)
+  assert.equal((await publish({...memory,date:'2099-01-01'})).status,400)
+  const published = await (await publish(memory)).json()
+  const feed = () => fetch(community+'/stories').then(r => r.json())
+  const first = (await feed()).stories[0]
+  assert.equal(first._id,published.story._id)
+  assert.equal(first.author,'Jules')
+  assert.equal(first.accountId,undefined)
+  assert.equal(first.email,undefined)
   await fetch(community+'/logout',{method:'POST',headers:memberHeaders,body:'{}'})
   assert.equal((await me()).member,null)
 

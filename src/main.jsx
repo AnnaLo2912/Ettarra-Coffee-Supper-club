@@ -8,6 +8,7 @@ import Menu from './Menu'
 import Booking from './Booking'
 import Admin from './Admin'
 import Club, {useMembership} from './Club'
+import Stories from './Stories'
 import './styles.css'
 import './sections.css'
 
@@ -37,7 +38,8 @@ function App() {
     return <Admin key={hash} demo={hash === '#admin-demo'}/>
   return <div id="home">
     <Header member={club.member}/>
-    <main>{hash === '#club' ? <Club club={club}/> : hash === '#booking' ?
+    <main>{hash === '#stories' ? <Stories club={club}/> :
+      hash === '#club' ? <Club club={club} afterJoin="#stories"/> : hash === '#booking' ?
       <Booking {...{details,setDetails,drinks,setDrinks}} clear={() => {setDetails(initial);setDrinks({})}}/> :
       <><Hero start={start}/><Events start={start}/><Menu {...{drinks,setDrinks,start}}/></>}
     </main>

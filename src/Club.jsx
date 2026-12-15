@@ -30,7 +30,7 @@ export default function Club({club,afterJoin = '#home'}) {
       const data = Object.fromEntries(new FormData(e.currentTarget))
       const result = await post('community/'+action,data)
       setMember(result.member)
-      if (result.member && afterJoin !== '#home') location.hash = afterJoin
+      if (result.member) location.hash = afterJoin
       setLogin(false)
     } catch (err) {setError(err.message)}
     finally {setBusy(false)}
@@ -48,7 +48,7 @@ export default function Club({club,afterJoin = '#home'}) {
           member ? <>
             <h2>Hi, {member.name}!</h2>
             <p>Signed in as {member.email}</p>
-            <a className="pop" href={afterJoin}>Continue <Arrow/></a>
+            <a className="pop" href={afterJoin}>Club stories <Arrow/></a>
             <button disabled={busy}>Sign out</button>
           </> : <>
             <h2>{login ? 'Sign in' : 'Become a member'}</h2>

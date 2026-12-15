@@ -2,6 +2,8 @@ import {Router} from 'express'
 import {randomBytes, scrypt, timingSafeEqual, createHash} from 'node:crypto'
 import {promisify} from 'node:util'
 import {cleanEmail} from './validation.js'
+import {venueTime} from '../shared/catalog.js'
+import {covers,sampleStories} from '../shared/stories.js'
 
 const derive = promisify(scrypt)
 const cookie = 'ettara_member'
@@ -16,6 +18,12 @@ export async function communityRouter(db) {
   const router = Router()
   const accounts = db.collection('accounts')
   const sessions = db.collection('memberSessions')
+  const stories = db.collection('stories')
+  if (process.env.NODE_ENV !== 'production') {
+    for (const story of sampleStories) {
+      await stories.updateOne({_id:story._id},{$setOnInsert:{...story,createdAt:new Date(story.date)}},{upsert:true})
+    }
+  }
   await accounts.createIndex({email:1},{unique:true})
   await sessions.createIndex({expiresAt:1},{expireAfterSeconds:0})
   const attempts = new Map()
@@ -84,5 +92,28 @@ export async function communityRouter(db) {
     res.json({member:null})
   })
 
+  router.get('/stories',async (req,res) => {
+    const feed = await stories.find({hidden:{$ne:true}}, {projection:{
+      title:1,body:1,date:1,author:1,cover:1,sample:1
+    }}).sort({createdAt:-1}).toArray()
+    res.json({stories:feed})
+  })
+
+  router.post('/stories',async (req,res) => {
+    const account = await current(req)
+    if (!account) return res.status(401).json({error:'Sign in to publish a story.'})
+    const {title,body,date,cover} = req.body || {}
+    if (typeof title !== 'string' || !title.trim() || title.length > 90 ||
+        typeof body !== 'string' || !body.trim() || body.length > 2000 ||
+        typeof cover !== 'string' || !Object.hasOwn(covers,cover))
+      return res.status(400).json({error:'Please include a title, a story and a cover.'})
+    if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+        !Number.isFinite(Date.parse(date)) || new Date(date).toISOString().slice(0,10) !== date ||
+        date > venueTime().slice(0,10))
+      return res.status(400).json({error:'Choose an event date today or earlier.'})
+    const story = {title:title.trim(),body:body.trim(),author:account.name,date,cover}
+    const {insertedId} = await stories.insertOne({...story,accountId:account._id,createdAt:new Date()})
+    res.status(201).json({story:{...story,_id:insertedId}})
+  })
   return router
 }
