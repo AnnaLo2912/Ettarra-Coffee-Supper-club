@@ -1,6 +1,6 @@
 import React, {useState} from 'react'
 import {menu, packages, scheduleError, subtotal, times, timeLabel, venueTime} from '../shared/catalog'
-import {Arrow} from './Landing'
+import {Arrow, focusSignup} from './Landing'
 import Menu from './Menu'
 import {post} from './api'
 
@@ -51,7 +51,9 @@ export default function Booking({details, setDetails, drinks, setDrinks, clear})
   if (receipt) return <section className="booking section">
     <h2>{receipt.status === 'waitlisted' ? 'On the waitlist' : 'Request received'}</h2>
     <p>Save your reference <strong>{receipt.reference}</strong></p>
-    <p>Your event date is pending confirmation by the club.</p><a className="pop" href="#home">Back home <Arrow/></a>
+    <p>Your event date is pending confirmation by the club.</p>
+    <a className="pop" href="#home">Back home <Arrow/></a>
+    <p>Want event updates? <a href="#club" onClick={focusSignup}><u>Join the club by email ↗</u></a></p>
   </section>
   return <form className="booking section" onSubmit={submit}>
     <div className="eyebrow">Step 0{step} / 03 &nbsp; ✳ &nbsp; {waitlist ? 'Waitlist' : 'Event request'}</div>

@@ -22,7 +22,7 @@ export function Header() {
       <div id="links" className={open ? 'links open' : 'links'}>
         <a href="#events">Book events</a><a href="#menu">Coffee menu</a><a href="#tastings">Private tastings</a>
       </div>
-      <a className="join display" href="#club">Join the club <Arrow diagonal/></a>
+      <a className="join display" href="#club" onClick={focusSignup}>Join the club <Arrow diagonal/></a>
       <button className="toggle" aria-label="Toggle navigation" aria-expanded={open} aria-controls="links" onClick={() => setOpen(!open)}>{open ? '×' : '☰'}</button>
     </nav>
   </>
@@ -80,6 +80,12 @@ export function Events({start}) {
   </section>
 }
 
+export function focusSignup(event) {
+  event.preventDefault()
+  document.getElementById('club').scrollIntoView()
+  document.getElementById('clubEmail').focus({preventScroll:true})
+}
+
 export function Footer() {
   const [status,setStatus] = useState('')
   async function join(event) {
@@ -93,8 +99,8 @@ export function Footer() {
     } catch (error) {setStatus(error.message)}
   }
   return <footer id="club" className="section">
-    <div><h2>Never sleep<br/>alone.</h2><p>Join the club for event and tasting updates.</p>
-      <form onSubmit={join}><input type="email" name="email" placeholder="Your email address" aria-label="Club email address" required maxLength="254"/>
+    <div><h2>Join the<br/>club.</h2><p>Sign up for the event and tasting mailing list.<br/>Just your email. No account needed.</p>
+      <form onSubmit={join}><input id="clubEmail" type="email" name="email" autoComplete="email" placeholder="Your email address" aria-label="Club email address" required maxLength="254"/>
         <button disabled={status === 'Joining…'}>Join <Arrow/></button></form>
       <div role="status">{status}</div>
     </div>
