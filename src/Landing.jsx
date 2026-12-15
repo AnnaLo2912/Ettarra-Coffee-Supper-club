@@ -19,7 +19,7 @@ export function Header() {
     <nav onClick={e => {if (e.target.closest('a')) setOpen(false)}}>
       <Logo/>
       <div id="links" className={open ? 'links open' : 'links'}>
-        <a href="#events">Book events</a>
+        <a href="#events">Book events</a><a href="#menu">Coffee menu</a>
       </div>
       <button className="toggle" aria-label="Toggle navigation" aria-expanded={open} aria-controls="links" onClick={() => setOpen(!open)}>{open ? '×' : '☰'}</button>
     </nav>
