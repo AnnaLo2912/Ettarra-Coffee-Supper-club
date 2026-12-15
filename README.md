@@ -32,6 +32,18 @@ Stop the full development server with Ctrl+C before starting the production buil
 
 ### Club operations
 
+Use **Join the club** to enter an email and select **Join**. The on-screen message confirms mailing list signup. Booking a venue does not subscribe anyone. There is no verification or welcome email.
+
+### Staff dashboard
+
+Open [the demo](http://localhost:5173/#admin-demo) with the frontend running. Sample changes disappear when you leave or reset the demo.
+
+For real data, set a unique `ADMIN_PASSWORD` of at least 16 characters in the server's private `.env`, restart `npm run dev`, then open [Club admin](http://localhost:3000/#admin). Use the password to sign in. Search by booking reference, select a request, choose the status and save. Contact guests separately. Status changes do not send emails, check conflicts or process payments.
+
+The **Members** tab lists email signups separately from booking contacts. Sign out after use. This single shared staff login uses a one-hour server session held in memory. Restarting the server clears sessions. Use HTTPS and set `NODE_ENV=production` in deployment.
+
+### Booking details
+
 - Guests can choose a package, preferred Brooklyn time, guest count and drink customizations. The private tasting link starts a Board Room request with a V60 flight. Masterclass requests go to the waitlist.
 - The API saves event requests in `bookings` and newsletter email addresses in `members`. Use MongoDB Compass to review these collections locally. No guest records are listed publicly.
 - A reference confirms receipt only. Staff handle availability, package quotes and follow-up. The site does not collect payments or send email.
