@@ -1,4 +1,5 @@
 import React, {useState} from 'react'
+import {packages} from '../shared/catalog'
 
 export function Arrow({diagonal = false}) {
   return <svg className="arrow" aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="3.5">
@@ -18,6 +19,7 @@ export function Header() {
     <nav onClick={e => {if (e.target.closest('a')) setOpen(false)}}>
       <Logo/>
       <div id="links" className={open ? 'links open' : 'links'}>
+        <a href="#events">Book events</a>
       </div>
       <button className="toggle" aria-label="Toggle navigation" aria-expanded={open} aria-controls="links" onClick={() => setOpen(!open)}>{open ? '×' : '☰'}</button>
     </nav>
@@ -44,6 +46,7 @@ export function Hero({start}) {
       <div className="eyebrow reveal"><span/> Coffee Super Club <b>✳</b> Brooklyn, NY</div>
       <h1 className="reveal">Brew<br/><em>The</em> Wild</h1>
       <p className="reveal">Ettara is a high-octane ritual for the hyper-caffeinated soul. We manage the vibes, you manage the moments.</p>
+      <button className="pop reveal" onClick={() => start()}>Start booking <Arrow diagonal/></button>
     </div>
     <div className="art reveal">
       <div className="sun"/><div className="stripes"/>
@@ -53,6 +56,20 @@ export function Hero({start}) {
         <CoffeeStamp/>
       </figure>
       <svg className="squiggle" viewBox="0 0 180 82" aria-hidden="true"><path d="M5 64 43 18 56 58 97 13 110 52 151 8 170 43" fill="none" stroke="currentColor" strokeWidth="12"/></svg>
+    </div>
+  </section>
+}
+
+export function Events({start}) {
+  return <section className="events section" id="events">
+    <div className="sectionTitle"><h2>Host your<br/><span>vibes</span></h2>
+      <p>Full space buyouts, intimate tastings, or board-room takeovers. We curate the coffee, you bring the guests.</p>
+    </div>
+    <div className="grid">
+      {packages.map((event,i) => <article key={event.id} className={'event ' + event.id}>
+        <span className="number">0{i+1} / 03</span>
+        <div><h3>{event.name}</h3><p>{event.detail}</p></div>
+      </article>)}
     </div>
   </section>
 }

@@ -1,0 +1,41 @@
+.section {padding:7vw var(--edge)}
+h2 {font-size:7vw;letter-spacing:-.075em;line-height:.9}
+h3 {font-size:clamp(24px,2.7vw,56px)}
+.events {background:var(--ocean);color:white}
+.sectionTitle,.total,.actions,#tastings,footer {display:flex;gap:30px;justify-content:space-between;align-items:center}
+.sectionTitle {align-items:end;margin-bottom:4vw}
+.sectionTitle span,.sectionTitle p {color:var(--lime)}
+.sectionTitle p {max-width:23em;text-transform:uppercase;letter-spacing:.05em}
+.grid {display:grid;grid-template-columns:1.45fr 1fr;gap:24px}
+.event {border:3px solid white;min-height:280px;padding:2.4vw;display:flex;flex-direction:column;align-items:start;justify-content:space-between;gap:25px;transition:transform .35s,box-shadow .35s}
+.event:hover {transform:rotate(-1.8deg) scale(1.02);box-shadow:7px 7px var(--ink)}
+.number {font-weight:700;font-size:14px;letter-spacing:.15em}
+.event p {margin-top:10px}
+.event button {background:transparent;color:inherit;border-color:currentColor}
+.event button:hover,.drink button:hover {background:var(--ink);color:white}
+.board {grid-row:span 2;background:linear-gradient(#0006,transparent 30%,#000c),url('/images/boardroom.jpg') center/cover}
+.board h3 {font-size:5vw}
+.board .number {margin-bottom:auto}
+.social {background:var(--coral);color:var(--ink)}
+.master {background:var(--lime);color:var(--ocean)}
+@media(max-width:1100px) {
+  .drinkGrid {grid-template-columns:repeat(2,1fr)}
+  .fields {grid-template-columns:1fr 1fr}
+  .fields label:first-of-type,.contact {grid-template-columns:1fr;grid-column:1/-1}
+  .bookGrid .contact {grid-column:auto}
+  #tastings {flex-wrap:wrap}
+}
+@media(max-width:760px) {
+  .section {padding-block:60px}
+  .sectionTitle,.total,#tastings,footer {align-items:start;flex-direction:column}
+  .grid,.bookGrid {grid-template-columns:100%;gap:32px}
+  .sectionTitle {margin-bottom:32px}
+  .event,.pass {padding:24px}
+  .board {min-height:360px}
+  .board h3,footer h2 {font-size:9vw}
+  #tastings {padding-top:36px;margin-top:48px}
+}
+@media(max-width:540px) {
+  .drinkGrid,.fields {grid-template-columns:100%}
+  .contact label,.fields label {grid-column:1}
+}
