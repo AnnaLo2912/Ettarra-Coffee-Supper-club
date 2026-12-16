@@ -9,7 +9,10 @@ export function Arrow({diagonal = false}) {
 }
 
 export function Logo() {
-  return <a className="logo display" href="#home"><img src="/club.svg" alt=""/>Ettara<span>★</span>Club</a>
+  return <a className="logo display" href="#home">
+    <img src="/ettara-badge.png" alt="" width="60" height="60"/>
+    <span className="logoName">Ettara<small>Coffee Super Club</small></span>
+  </a>
 }
 
 export function Header({member}) {
@@ -42,7 +45,7 @@ export function Hero({start}) {
       <figure>
         <div className="photo"><img src="/images/cupping.jpg" alt="Two cups of latte art on a sunlit café table" fetchPriority="high"/></div>
         <figcaption><span><strong className="display">Cupping Rituals</strong><small>Friday night &nbsp; / &nbsp; Bandra</small></span><span className="barcode"/></figcaption>
-        <img className="stamp" src="/club.svg" alt=""/>
+        <img className="stamp" src="/ettara-badge.png" alt=""/>
       </figure>
       <svg className="squiggle" viewBox="0 0 180 82" aria-hidden="true"><path d="M5 64 43 18 56 58 97 13 110 52 151 8 170 43" fill="none" stroke="currentColor" strokeWidth="12"/></svg>
     </div>

@@ -29,9 +29,11 @@ button:disabled {cursor:default;opacity:.55}
 @keyframes marquee {to{transform:translateX(-50%)}}
 .ticker:hover div {animation-play-state:paused}
 nav {position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:16px 4vw;background:var(--lime);border-bottom:var(--line);color:var(--ink)}
-.logo {font-size:clamp(23px,2.3vw,42px);letter-spacing:-.085em;white-space:nowrap}
-.logo img {width:1.42em;vertical-align:middle;margin-right:.2em;transform:rotate(-10deg)}
-.logo span {color:var(--coral);margin:0 .06em;font-size:1.12em;-webkit-text-stroke:1px var(--ink)}
+.logo {display:inline-flex;align-items:center;gap:clamp(3px,1vw,12px);font-size:clamp(23px,2.8vw,44px);letter-spacing:-.055em;white-space:nowrap}
+.logo img {width:clamp(48px,6vw,72px);height:auto;flex:none;transform:rotate(-7deg)}
+.logoName {display:grid;gap:4px}
+.logoName small {font:700 .32em/1 'Space Grotesk',sans-serif;letter-spacing:.095em}
+
 .links {display:flex;gap:3.2vw;font-size:clamp(13px,1vw,18px);text-transform:uppercase;letter-spacing:.045em;font-weight:700}
 .links a:hover,footer a:hover {text-decoration:underline 3px;text-underline-offset:5px}
 .join {background:var(--ink);color:white;padding:14px 21px;font-size:clamp(13px,1vw,20px);display:flex;align-items:center;gap:12px}
@@ -85,7 +87,7 @@ figcaption small {font-size:.84vw;text-transform:uppercase;letter-spacing:.12em}
 @media(max-width:700px) {
   .ticker span {height:26px;font-size:10px}
   nav {padding:12px 4vw}
-  .logo {font-size:4.5vw}
+  .logo {font-size:clamp(20px,5vw,34px)}
   .join {font-size:2.7vw;gap:5px;padding:12px 10px;margin-right:8px}
   .hero {grid-template-columns:100%;padding-block:11vw 16vw;gap:19vw}
   .eyebrow {font-size:2.7vw}
