@@ -1,0 +1,12 @@
+.tastingPage h1 {font-size:clamp(44px,7.4vw,134px);margin:24px 0 40px}
+.tastingPage h2 {font-size:clamp(25px,3vw,44px);line-height:1}
+.tastingLayout {display:grid;grid-template-columns:2fr 3fr;gap:4vw;align-items:start}
+.tastingForm,.tastingLayout aside {min-width:0;display:grid;gap:18px;padding:clamp(18px,3vw,38px);background:white;border:var(--line);box-shadow:6px 6px var(--ink);overflow-wrap:anywhere}
+.tastingLayout aside {background:var(--ocean);color:white;transform:rotate(-1.5deg)}
+.tastingLayout aside h2 {color:var(--lime)}
+.tastingLayout img {width:100%;aspect-ratio:1.35;object-fit:cover;border:2px solid white}
+.tastingForm label {display:grid;gap:5px;min-width:0}
+.tastingForm input,.tastingForm textarea,.tastingForm select {width:100%;min-width:0}
+.tastingWhen {display:grid;grid-template-columns:1.3fr 1fr .7fr;gap:12px}
+@media(max-width:960px){.tastingLayout {grid-template-columns:100%;gap:30px}.tastingLayout img {aspect-ratio:2.3}}
+@media(max-width:560px){.tastingWhen {grid-template-columns:100%}.tastingPage h1 {font-size:13vw}}

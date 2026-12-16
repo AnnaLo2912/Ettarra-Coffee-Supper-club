@@ -63,7 +63,7 @@ export function Events({start}) {
       </article>)}
     </div>
     <div id="tastings"><h3>Private tastings</h3><p>Explore three single origins with a guided V60 flight for your group.</p>
-      <button className="pop" onClick={() => start('board', true)}>Plan a tasting <Arrow diagonal/></button>
+      <a className="pop" href="#tastings">Plan a tasting <Arrow diagonal/></a>
     </div>
   </section>
 }

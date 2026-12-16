@@ -7,6 +7,8 @@ const guests = [
 ]
 
 export const sample = {
+  tastings:[{_id:'SAMPLE-01',name:'Ira Shah',email:'ira@example.com',tastingId:'pour',packageName:'V60 origins',
+    timeZone:'Asia/Kolkata',date:'2027-03-01',time:'19:00',guests:4,status:'requested'}],
   events:guests.map(([name,packageId,status,guests],i) => ({
     _id:'DEMO-10'+i, name, packageId, status, guests,
     email:name.split(' ')[0].toLowerCase()+'@example.com',

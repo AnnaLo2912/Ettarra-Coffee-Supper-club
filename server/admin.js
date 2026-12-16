@@ -57,14 +57,15 @@ export async function adminRouter(db, password) {
   })
 
   router.get('/overview', async (req,res) => {
-    const [events,members,subscribers,stories] = await Promise.all([
+    const [events,members,subscribers,stories,tastings] = await Promise.all([
       bookings.find({}, {projection:{name:1,email:1,guests:1,date:1,time:1,packageId:1,
         timeZone:1,notes:1,status:1,items:1,drinksUSD:1,packageName:1}}).sort({_id:-1}).toArray(),
       db.collection('accounts').find({}, {projection:{name:1,email:1,joinedAt:1}}).sort({joinedAt:-1}).toArray(),
       db.collection('members').find({}, {projection:{email:1,joinedAt:1}}).sort({joinedAt:-1}).toArray(),
-      db.collection('stories').find({}, {projection:{accountId:0}}).sort({createdAt:-1}).toArray()
+      db.collection('stories').find({}, {projection:{accountId:0}}).sort({createdAt:-1}).toArray(),
+      db.collection('tastings').find({}).sort({_id:-1}).toArray()
     ])
-    res.json({events,members,subscribers,stories,catalog:await readCatalog(db)})
+    res.json({events,members,subscribers,stories,tastings,catalog:await readCatalog(db)})
   })
 
   router.put('/catalog',async (req,res) => {
@@ -84,12 +85,13 @@ export async function adminRouter(db, password) {
     res.json({hidden})
   })
 
-  router.patch('/bookings/:id', async (req,res) => {
+  router.patch(['/bookings/:id','/tastings/:id'], async (req,res) => {
     const {status,previous} = req.body || {}
     const states = ['requested','waitlisted','confirmed','declined']
     if (!ObjectId.isValid(req.params.id) || !states.includes(status) || !states.includes(previous))
       return res.status(400).json({error:'Invalid booking or status.'})
-    const result = await bookings.updateOne({_id:new ObjectId(req.params.id),status:previous},
+    const collection = req.path.startsWith('/tastings/') ? db.collection('tastings') : bookings
+    const result = await collection.updateOne({_id:new ObjectId(req.params.id),status:previous},
       {$set:{status,updatedAt:new Date()}})
     if (!result.matchedCount) return res.status(409).json({error:'This booking changed. Refresh and review it again.'})
     res.json({status})

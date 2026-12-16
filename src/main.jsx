@@ -6,6 +6,7 @@ import '@fontsource/space-grotesk/latin-700.css'
 import {Header, Hero, Events, Footer} from './Landing'
 import Menu from './Menu'
 import Booking from './Booking'
+import Tastings from './Tastings'
 import Admin from './Admin'
 import Club, {useMembership} from './Club'
 import Stories from './Stories'
@@ -40,16 +41,16 @@ function App() {
     if (section) section.scrollIntoView()
     else window.scrollTo(0,0)
   },[hash])
-  function start(packageId = details.packageId, tasting = false) {
-    setDetails({...details,packageId,notes:tasting ? 'Private V60 tasting' : details.notes})
-    if (tasting && !drinks.flight) setDrinks({...drinks,flight:{option:'Original',quantity:1}})
+  function start(packageId = details.packageId) {
+    setDetails({...details,packageId})
     location.hash = 'booking'
   }
   if (hash === '#admin' || hash === '#admin-demo')
     return <Admin key={hash} demo={hash === '#admin-demo'}/>
   return <Catalog.Provider value={catalog}><div id="home">
     <Header member={club.member}/>
-    <main>{hash === '#stories' ? <Stories club={club}/> :
+    <main>{hash === '#tastings' ? <Tastings member={club.member}/> :
+      hash === '#stories' ? <Stories club={club}/> :
       hash === '#menu' ? <Menu {...{drinks,setDrinks,start}} mode="full"/> :
       hash === '#club' ? <Club club={club} afterJoin="#stories"/> : hash === '#booking' ?
       <Booking {...{details,setDetails,drinks,setDrinks}} clear={() => {setDetails(initial);setDrinks({})}}/> :

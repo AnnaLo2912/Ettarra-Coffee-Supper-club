@@ -45,7 +45,7 @@ function SignIn({login, busy, error}) {
 function Ticket({event,save,busy}) {
   const [next,setNext] = useState(event.status)
   return <aside className="ticket">
-    <div className="eyebrow">Booking details <span>✳</span></div>
+    <div className="eyebrow">{event.tastingId ? 'Tasting' : 'Booking'} details <span>✳</span></div>
     <h3>{event.name}</h3>
     <a href={'mailto:' + encodeURIComponent(event.email).replace('%40','@')}>{event.email}</a>
     <p>Ref. {event._id}</p>
@@ -55,10 +55,10 @@ function Ticket({event,save,busy}) {
       <p>{event.guests} {event.guests === 1 ? 'guest' : 'guests'}</p>
       {event.notes && <p className="staffNote">{event.notes}</p>}
     </div>
-    <div className="ticketLine">
+    {!event.tastingId && <div className="ticketLine">
       {event.items.length ? event.items.map(item => <p key={item.id}>{item.quantity} × {item.name || menu.find(d => d.id === item.id)?.name || item.id} · {item.option}</p>) : <p>No drinks selected</p>}
       <strong>Drinks subtotal · ${event.drinksUSD}</strong>
-    </div>
+    </div>}
     <label>Booking status
       <select value={next} onChange={e => setNext(e.target.value)} disabled={busy}>
         {Object.entries(statuses).map(([id,label]) => <option key={id} value={id}>{label}</option>)}
@@ -69,12 +69,13 @@ function Ticket({event,save,busy}) {
   </aside>
 }
 
-function Dashboard({records,save,refresh,busy,demo}) {
+function Dashboard({records,save,refresh,busy,demo,tastingMode}) {
   const [view,setView] = useState('all')
   const [query,setQuery] = useState('')
   const [id,setId] = useState('')
   const [mailing,setMailing] = useState(false)
-  const {events,members,subscribers = []} = records
+  const {members,subscribers = []} = records
+  const events = tastingMode ? records.tastings || [] : records.events
   const isMembers = view === 'members'
   const matches = text => text.toLowerCase().includes(query.trim().toLowerCase())
   const rows = isMembers ? (mailing ? subscribers : members).filter(m => matches([m.name,m.email].join(' '))) : events.filter(e =>
@@ -86,7 +87,8 @@ function Dashboard({records,save,refresh,busy,demo}) {
     setQuery('')
     setId('')
   }
-  const counts = {all:'All events',requested:'Pending',confirmed:'Confirmed',waitlisted:'Waitlist',members:'Members'}
+  const counts = {all:tastingMode ? 'Tastings' : 'All events',requested:'Pending',confirmed:'Confirmed',waitlisted:'Waitlist'}
+  if (!tastingMode) counts.members = 'Members'
   return <div className="staffDesk">
     <div className="staffTitle">
       <div><div className="eyebrow">Ettara Coffee Super Club / Mumbai HQ</div>
@@ -101,7 +103,7 @@ function Dashboard({records,save,refresh,busy,demo}) {
     <div className={'records' + (isMembers || !selected ? ' single' : '')}>
       <section>
         <div className="staffTools">
-          <h2>{isMembers ? 'Club members' : 'Bookings'}</h2>
+          <h2>{isMembers ? 'Club members' : tastingMode ? 'Private tastings' : 'Bookings'}</h2>
           {isMembers && <button onClick={() => {setMailing(!mailing);setQuery('')}}>{mailing ? 'Member accounts' : 'Mailing list'}</button>}
           {!isMembers && <select aria-label="Filter bookings" value={view} onChange={e => switchView(e.target.value)}>
             <option value="all">All statuses</option>
@@ -167,8 +169,10 @@ export default function Admin({demo}) {
     setNotice(hidden ? 'Story hidden from the public page.' : 'Story restored.')
   })
   const save = (event,status) => run(async () => {
-    if (!demo) await request('bookings/' + event._id,'PATCH',{status,previous:event.status})
-    setRecords({...records,events:records.events.map(e => e._id === event._id ? {...e,status} : e)})
+    const group = event.tastingId ? 'tastings' : 'events'
+    const endpoint = event.tastingId ? 'tastings/' : 'bookings/'
+    if (!demo) await request(endpoint + event._id,'PATCH',{status,previous:event.status})
+    setRecords({...records,[group]:records[group].map(e => e._id === event._id ? {...e,status} : e)})
     setNotice((demo ? 'Demo updated' : 'Status saved') + ' · ' + event.name + ' · ' + statuses[status])
   })
   return <div className="staff">
@@ -183,7 +187,7 @@ export default function Admin({demo}) {
         {error && <p className="staffMessage" role="alert">{error}</p>}
         {notice && <p className="staffMessage" role="status">{notice}</p>}
         <div className="staffTabs">
-          {['Bookings & members','Stories','Events & menu'].map(name =>
+          {['Bookings & members','Tastings','Stories','Events & menu'].map(name =>
             <button key={name} aria-pressed={tab === name} onClick={() => {setTab(name);setNotice('');setError('')}}>{name}</button>)}
         </div>
         {tab === 'Events & menu' ? <CatalogEditor value={records.catalog || defaults} save={saveCatalog} busy={busy}/> :
@@ -198,7 +202,7 @@ export default function Admin({demo}) {
               <h3>{story.title}</h3><p>{story.body}</p></div>
             <button disabled={busy} onClick={() => toggleStory(story)}>{story.hidden ? 'Restore' : 'Hide'}</button>
           </article>)}
-        </section> : <Dashboard {...{records,save,busy,demo}} refresh={() => run(load)}/>}
+        </section> : <Dashboard key={tab} tastingMode={tab === 'Tastings'} {...{records,save,busy,demo}} refresh={() => run(load)}/>}
       </> : <SignIn {...{login,busy,error}}/>}
     </main>
   </div>

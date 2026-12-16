@@ -103,6 +103,19 @@ test('MongoDB handles member access, stories, staff updates and booking prices',
   const savedTasting = await db.collection('bookings').findOne({notes:tasting.notes})
   assert.equal(savedTasting.drinksUSD,52)
   assert.equal(savedTasting.items.length,5)
+  const session = {name:'Jules',email,tastingId:'pour',date:'2099-06-20',time:'19:00',guests:3}
+  assert.equal((await send('tastings',{...session,tastingId:'board'})).status,400)
+  assert.equal((await send('tastings',{...session,date:'2000-01-01'})).status,400)
+  const receipt = await (await send('tastings',session)).json()
+  const after = await (await overview()).json()
+  assert.equal(after.tastings[0]._id,receipt.reference)
+  assert.ok(!after.events.some(row => row._id === receipt.reference))
+  const decision = await fetch(base+'/tastings/'+receipt.reference,{
+    method:'PATCH',headers:{cookie,'Content-Type':'application/json'},
+    body:JSON.stringify({status:'confirmed',previous:'requested'})
+  })
+  assert.equal(decision.status,200)
+  assert.equal((await db.collection('tastings').findOne()).status,'confirmed')
   const booking = {name:'Jules',email,packageId:'board',date:'2099-01-01',time:'19:00',
     guests:2,drinks:{nitro:{option:'Original',quantity:2}}}
   assert.equal((await send('bookings',{...booking,expectedUSD:24})).status,409)
