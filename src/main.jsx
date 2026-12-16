@@ -50,9 +50,10 @@ function App() {
   return <Catalog.Provider value={catalog}><div id="home">
     <Header member={club.member}/>
     <main>{hash === '#stories' ? <Stories club={club}/> :
+      hash === '#menu' ? <Menu {...{drinks,setDrinks,start}} mode="full"/> :
       hash === '#club' ? <Club club={club} afterJoin="#stories"/> : hash === '#booking' ?
       <Booking {...{details,setDetails,drinks,setDrinks}} clear={() => {setDetails(initial);setDrinks({})}}/> :
-      <><Hero start={start}/><Events start={start}/><Menu {...{drinks,setDrinks,start}}/></>}
+      <><Hero start={start}/><Events start={start}/><Menu {...{drinks,setDrinks,start}} mode="featured"/></>}
     </main>
     <Footer/>
   </div></Catalog.Provider>

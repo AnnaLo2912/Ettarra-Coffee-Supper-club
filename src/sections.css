@@ -25,6 +25,23 @@ h3 {font-size:clamp(24px,2.7vw,56px)}
 .menu h2 {color:var(--ocean)}
 .menu>p,.booking>p,footer p {margin:18px 0 32px;font-size:1.1em}
 .menu em {font-style:italic}
+.menu.full h1 {font-size:clamp(44px,8vw,140px);color:var(--ocean);margin:0}
+.menuFilters {display:flex;gap:10px;flex-wrap:wrap}
+.menuFilters button[aria-pressed=true] {background:var(--lime);box-shadow:3px 3px var(--ink)}
+.menuGroup {margin-top:36px}
+.menuGroup h2 {font-size:clamp(26px,3vw,54px);margin-bottom:18px}
+.menu:not(.featured) .drinkGrid {grid-template-columns:repeat(3,minmax(0,1fr))}
+.menu:not(.featured) .drink {display:grid;grid-template-columns:32% 1fr}
+.menu:not(.featured) .drink .photo {aspect-ratio:auto;border:0;border-right:var(--line)}
+.menu:not(.featured) .drinkInfo {min-width:0;overflow-wrap:anywhere}
+.menu:not(.featured) .drink h3 {font-size:clamp(18px,1.32vw,30px)}
+@media(max-width:1220px){.menu:not(.featured) .drinkGrid {grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:780px){.menu:not(.featured) .drinkGrid {grid-template-columns:100%}}
+@media(max-width:480px){
+  .menuFilters button {font-size:13px;padding:10px}
+  .menu:not(.featured) .drinkInfo {padding:10px}
+  .menu:not(.featured) .drink {grid-template-columns:28% 1fr}
+}
 .drinkGrid {display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
 .drink {border:var(--line);background:var(--cream);display:flex;flex-direction:column;min-width:0}
 .drink:nth-child(2),.drink:nth-child(7) {background:var(--coral)}

@@ -12,8 +12,19 @@ export const menu = [
   { id: 'latte', name: 'Palm Latte', price: 11, detail: 'Iced espresso, coconut milk, palm sugar', options: ['Original', 'Oat milk', 'No added sugar'] },
   { id: 'espresso', name: 'Short Wave', price: 6, detail: 'Double espresso with a dark chocolate finish', options: ['Double', 'Single', 'Decaf'] },
   { id: 'citrus', name: 'Lemon Drop', price: 8, detail: 'Black tea, fresh lemon, cane sugar over ice', options: ['Original', 'Unsweetened', 'Extra lemon'] },
-  { id: 'cocoa', name: 'Cloud Cocoa', price: 9, detail: 'Hot dark chocolate, vanilla, mini marshmallows', options: ['Original', 'Oat milk', 'No marshmallows'] }
+  { id: 'cocoa', name: 'Cloud Cocoa', price: 9, detail: 'Hot dark chocolate, vanilla, mini marshmallows', options: ['Original', 'Oat milk', 'No marshmallows'] },
+  { id: 'cappuccino', name: 'Bandra Cap', price: 8, detail: 'Double espresso, steamed milk, cinnamon dust', options: ['Original', 'Oat milk', 'No cinnamon'] },
+  { id: 'iced', name: 'Coast Cold Brew', price: 9, detail: 'Slow-steeped coffee over ice with a splash of tonic', options: ['Original', 'No tonic', 'Light ice'] },
+  { id: 'orange', name: 'Sunrise Press', price: 7, detail: 'Fresh orange juice with ginger and a pinch of kala namak', options: ['Original', 'No ginger', 'No salt'] },
+  { id: 'berry', name: 'Berry Shake', price: 10, detail: 'Strawberries, vanilla ice cream and chilled milk', options: ['Original', 'Extra strawberries', 'Light ice cream'] }
 ]
+
+export const bestSellers = ['nitro','flight','chai','ceremony','latte','espresso','citrus','cocoa']
+export const categories = {
+  Coffee: ['cappuccino','iced','nitro','flight','latte','espresso'],
+  'Tea & matcha': ['chai','ceremony','citrus'],
+  'Juice & treats': ['orange','berry','cocoa']
+}
 
 export const times = ['19:00', '20:00', '21:00']
 export const timeLabel = time => (Number(time.slice(0, 2)) - 12) + ':00 PM'

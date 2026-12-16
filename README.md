@@ -77,6 +77,8 @@ Sign out after use. The shared staff login uses a one-hour session stored in Mon
 
 ### Design
 
+Full menu photography from Unsplash includes [cappuccino](https://unsplash.com/photos/cappuccino-latte-art-T3SnWggaxWw), [orange](https://unsplash.com/photos/a-glass-of-orange-juice-sitting-on-top-of-a-table-O-3K6lWcnHo), [berry](https://unsplash.com/photos/strawberry-shake-in-clear-drinking-glass-exfRJKQGw-Q), [iced](https://unsplash.com/photos/refreshing-iced-coffee-in-a-glass-on-a-brown-surface-oiA8uLBQSJI).
+
 Additional menu photography from Unsplash includes [Palm Latte](https://unsplash.com/photos/a-glass-of-iced-coffee-with-milk-and-espresso-LtnC0fZ_b-Q), [Short Wave](https://unsplash.com/photos/espresso-shot-with-crema-on-newspaper-zEjF6CrUz6k), [Lemon Drop](https://unsplash.com/photos/lemon-tea-glass-fpDHg0Sbpyc) and [Cloud Cocoa](https://unsplash.com/photos/a-cup-of-hot-chocolate-with-marshmallows-in-it-tTfNiqqvqyg).
 
 The homepage and booking form adapt the Tropical Maximalist and Event Booking drafts. Style notes live in `.superdesign/design-system.md`. Photos are local copies of the Unsplash references, with replacement [chai](https://images.unsplash.com/photo-1544787219-7f47ccb76574) and [matcha](https://images.unsplash.com/photo-1515823064-d6e0c04616a7) photos.

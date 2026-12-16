@@ -1,16 +1,26 @@
 import React from 'react'
-import {subtotal} from '../shared/catalog'
+import {bestSellers,categories,subtotal} from '../shared/catalog'
 import {Catalog} from './Catalog'
 import {Arrow} from './Landing'
 
-export default function Menu({drinks, setDrinks, start}) {
+export default function Menu({drinks, setDrinks, start, mode = 'selection'}) {
   const {menu} = React.useContext(Catalog)
   const [choices, setChoices] = React.useState({})
-  return <section id="menu" className="menu section">
-    <h2>Pick your <em>poison</em></h2>
-    <p>Customize your coffee lineup. Prices are per serving in USD.</p>
-    <div className="drinkGrid">
-      {menu.map(({id,name,price,detail,options}) => {
+  const [filter,setFilter] = React.useState('All')
+  const featured = mode === 'featured'
+  const groups = featured ? [['Best sellers',bestSellers]] :
+    Object.entries(categories).filter(([name]) => filter === 'All' || name === filter)
+  const Heading = mode === 'full' ? 'h1' : 'h2'
+  return <section className={'menu section ' + mode}>
+    <Heading>{featured ? <>Best <em>sellers</em></> : <>Coffee <em>menu</em></>}</Heading>
+    <p>Customize your lineup. Prices are per serving in USD.</p>
+    {featured ? <a href="#menu" className="pop">View full menu <Arrow diagonal/></a> :
+      <div className="menuFilters">{['All',...Object.keys(categories)].map(label =>
+        <button type="button" key={label} aria-pressed={filter === label} onClick={() => setFilter(label)}>{label}</button>)}</div>}
+    {groups.map(([category,ids]) => <div key={category} className="menuGroup">
+      {!featured && <h2>{category}</h2>}
+      <div className="drinkGrid">
+      {ids.map(id => menu.find(item => item.id === id)).filter(Boolean).map(({id,name,price,detail,options}) => {
         const quantity = drinks[id]?.quantity || 0
         const option = drinks[id]?.option || choices[id] || options[0]
         function update(count, preference = option) {
@@ -34,7 +44,8 @@ export default function Menu({drinks, setDrinks, start}) {
           </div>
         </article>
       })}
-    </div>
+      </div>
+    </div>)}
     <div className="total"><strong aria-live="polite">Drinks subtotal · ${subtotal(drinks,menu)}</strong>
       {start && <button type="button" className="pop" onClick={() => start()}>Start booking <Arrow/></button>}
     </div>

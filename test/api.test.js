@@ -91,7 +91,7 @@ test('MongoDB handles member access, stories, staff updates and booking prices',
   await db.collection('settings').updateOne({_id:'catalog'},{$set:{menu:live.menu.slice(0,4)}})
   const expanded = (await (await overview()).json()).catalog
   assert.equal(expanded.menu[0].price,16)
-  assert.equal(expanded.menu.length,8)
+  assert.equal(expanded.menu.length,12)
   assert.equal(expanded.packages[0].name,'Studio')
   const tasting = {name:'Jules',email,packageId:'board',date:'2099-02-10',time:'20:00',guests:4,
     notes:'Private V60 tasting',expectedUSD:52,drinks:{
