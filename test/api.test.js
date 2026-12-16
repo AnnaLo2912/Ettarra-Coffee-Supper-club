@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {once} from 'node:events'
 import {randomUUID} from 'node:crypto'
 import {MongoClient} from 'mongodb'
+import {createMailer} from '../server/mail.js'
 import {createApp} from '../server/api.js'
 
 test('MongoDB handles member access, stories, staff updates and booking prices', async t => {
@@ -13,7 +14,12 @@ test('MongoDB handles member access, stories, staff updates and booking prices',
     try {await db.dropDatabase()} finally {await client.close()}
   })
   const password = randomUUID()
-  const app = await createApp(db,password)
+  const messages = []
+  const notify = createMailer({key:randomUUID(),from:'club@example.org',send:async (_,options) => {
+    messages.push(JSON.parse(options.body))
+    return {ok:true}
+  }})
+  const app = await createApp(db,password,notify)
   const server = app.listen(0,'127.0.0.1')
   await once(server,'listening')
   t.after(() => server.close())
@@ -29,7 +35,12 @@ test('MongoDB handles member access, stories, staff updates and booking prices',
     drinks:{flight:{option:'Iced',quantity:4}}
   })
   assert.equal(res.status,201)
-  const {reference} = await res.json()
+  const {reference,emailStatus} = await res.json()
+  assert.equal(emailStatus,'accepted')
+  assert.equal(messages.length,1)
+  assert.deepEqual(messages[0].to,[email])
+  assert.ok(messages[0].text.includes(reference))
+  assert.match(messages[0].text,/pending club approval/)
   const bookings = await db.collection('bookings').find().toArray()
   assert.equal(bookings.length,1)
   assert.equal(bookings[0]._id.toString(),reference)
@@ -120,6 +131,7 @@ test('MongoDB handles member access, stories, staff updates and booking prices',
     body:JSON.stringify({status:'confirmed',previous:'requested'})
   })
   assert.equal(decision.status,200)
+  assert.match(messages.at(-1).subject,/Private tasting confirmed/)
   assert.equal((await db.collection('tastings').findOne()).status,'confirmed')
   const booking = {name:'Jules',email,packageId:'board',date:'2099-01-01',time:'19:00',
     guests:2,drinks:{nitro:{option:'Original',quantity:2}}}
@@ -142,9 +154,18 @@ test('MongoDB handles member access, stories, staff updates and booking prices',
   assert.equal((await change('invalid')).status,400)
   assert.equal((await change('confirmed')).status,200)
   assert.equal((await change('declined')).status,409)
+  assert.equal(messages.filter(m => m.text.includes(reference)).length,2)
+  assert.match(messages.at(-1).subject,/Event confirmed/)
   const refreshed = await (await overview()).json()
   assert.equal(refreshed.events.find(event => event._id === reference).status,'confirmed')
   await fetch(base + '/logout',{method:'POST',headers:{cookie,'Content-Type':'application/json'},body:'{}'})
   assert.equal((await overview()).status,401)
   assert.equal((await secondOverview()).status,401)
+})
+
+test('mail failures are reported without throwing',async () => {
+  const booking = {_id:randomUUID(),status:'confirmed',email:'test@example.org'}
+  assert.equal(await createMailer({key:''})(booking),'unconfigured')
+  const offline = createMailer({key:randomUUID(),from:'club@example.org',send:async () => {throw Error()}})
+  assert.equal(await offline(booking),'failed')
 })

@@ -68,7 +68,7 @@ function Ticket({event,save,busy}) {
       </select>
     </label>
     <button disabled={busy || next === event.status} onClick={() => save(event,next)}>Save status <Arrow/></button>
-    <small>Contact the guest separately. Saving doesn’t send an email.</small>
+    <small>Saving a change requests an email update for the guest.</small>
   </aside>
 }
 
@@ -175,9 +175,10 @@ export default function Admin({demo,signup}) {
   const save = (event,status) => run(async () => {
     const group = event.tastingId ? 'tastings' : 'events'
     const endpoint = event.tastingId ? 'tastings/' : 'bookings/'
-    if (!demo) await request(endpoint + event._id,'PATCH',{status,previous:event.status})
+    const result = demo ? null : await request(endpoint + event._id,'PATCH',{status,previous:event.status})
     setRecords({...records,[group]:records[group].map(e => e._id === event._id ? {...e,status} : e)})
-    setNotice((demo ? 'Demo updated' : 'Status saved') + ' · ' + event.name + ' · ' + statuses[status])
+    setNotice((demo ? 'Demo updated' : 'Status saved') + ' · ' + event.name + ' · ' + statuses[status] +
+      (demo ? '' : result.emailStatus === 'accepted' ? ' · Email queued' : ' · Email unavailable. Contact the guest directly.'))
   })
   return <div className="staff">
     <nav><Logo/><div className="staffNav">

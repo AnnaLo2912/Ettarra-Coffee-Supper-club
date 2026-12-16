@@ -45,7 +45,7 @@ Stop the full development server with Ctrl+C before starting the production buil
 
 Open [Join the club](http://localhost:3000/#club) on the full site. Choose a public display name, enter your email and choose a password of 10–128 characters. Returning members can select **Already a member? Sign in**. A member session lasts seven days. Use **My club** to sign out.
 
-**Club updates** in the footer is a separate email subscription. Existing subscribers can register with the same address. Signing up does not link previous guest bookings. Email ownership verification, password reset and outgoing email are not implemented.
+**Club updates** in the footer is a separate email subscription. Existing subscribers can register with the same address. Signing up does not link previous guest bookings. Email ownership verification and password reset are not implemented.
 
 ### Stories
 
@@ -72,7 +72,11 @@ Sign out after use. The staff login uses a one-hour session stored in MongoDB so
 
 - Guests can choose a package, preferred Mumbai time, guest count and drink customizations. The private tasting link starts a Board Room request with a V60 flight. Masterclass requests go to the waitlist.
 - The API saves event requests in `bookings` and newsletter email addresses in `members`. Use MongoDB Compass to review these collections locally. No guest records are listed publicly.
-- A reference confirms receipt only. Staff handle availability, package quotes and follow-up. The site does not collect payments or send email.
+- A reference confirms receipt only. Staff handle availability, package quotes and follow-up. The site does not collect payments.
+
+### Booking email
+
+Verify a sending domain with [Resend](https://resend.com/docs/dashboard/domains/introduction). Set server-only `RESEND_API_KEY` and `EMAIL_FROM` (an address on that domain) locally or in Vercel and restart or redeploy. SMTP settings are unused. Events and private tastings send a receipt first. Staff changes send the new status, including final confirmation. A queued message means the provider accepted it. If email is unavailable, the request is still saved. Contact guests manually when delivery fails.
 - Review the sample Mumbai venue details in `src/Landing.jsx` and the options, hours and USD menu prices in `shared/catalog.js` before launch.
 - Keep the database private, set up TLS and request throttling at your hosting provider, and publish your privacy and retention terms before collecting live guest details.
 

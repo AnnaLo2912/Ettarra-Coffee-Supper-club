@@ -54,6 +54,7 @@ export default function Booking({details, setDetails, drinks, setDrinks, clear})
   if (receipt) return <section className="booking section">
     <h2>{receipt.status === 'waitlisted' ? 'On the waitlist' : 'Request received'}</h2>
     <p>Save your reference <strong>{receipt.reference}</strong></p>
+      <p>{receipt.emailStatus === 'accepted' ? 'A receipt is on its way to your email.' : 'Email receipt unavailable. Keep this reference for follow-up.'}</p>
     <p>Your event date is pending confirmation by the club.</p>
     <a className="pop" href="#home">Back home <Arrow/></a>
     <p>Want event updates? <a href="#newsletter" onClick={focusSignup}><u>Subscribe by email ↗</u></a></p>

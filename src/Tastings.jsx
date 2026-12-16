@@ -35,6 +35,7 @@ export default function Tastings({member}) {
         <h2>Request received</h2>
         <p>{receipt.date} · {timeLabel(receipt.time)} IST · Group of {receipt.guests}</p>
         <p>Save your tasting reference <strong>{receipt.reference}</strong>.</p>
+      <p>{receipt.emailStatus === 'accepted' ? 'A receipt is on its way to your email.' : 'Email receipt unavailable. Keep this reference for follow-up.'}</p>
         <p>The club will review your preferred time before confirming.</p>
         <a className="pop" href="#home">Back home <Arrow/></a>
       </div> : <form onSubmit={submit} className="tastingForm">

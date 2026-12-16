@@ -3,7 +3,7 @@ import {menu, packages, scheduleError, slotError, subtotal, tastings} from '../s
 export function cleanEmail(value) {
   if (typeof value !== 'string') return null
   const email = value.trim().toLowerCase()
-  return email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : null
+  return email.length <= 254 && /^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/.test(email) ? email : null
 }
 
 function contact(body) {

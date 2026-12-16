@@ -11,7 +11,7 @@ const digest = text => createHash('sha256').update(text).digest()
 const lifetime = 60 * 60 * 1000
 const cookieName = 'ettara_staff'
 
-export async function adminRouter(db, signupCode) {
+export async function adminRouter(db, signupCode, notify) {
   const router = Router()
   const accounts = db.collection('staffAccounts')
   await accounts.createIndex({email:1},{unique:true})
@@ -120,10 +120,11 @@ export async function adminRouter(db, signupCode) {
     if (!ObjectId.isValid(req.params.id) || !states.includes(status) || !states.includes(previous))
       return res.status(400).json({error:'Invalid booking or status.'})
     const collection = req.path.startsWith('/tastings/') ? db.collection('tastings') : bookings
-    const result = await collection.updateOne({_id:new ObjectId(req.params.id),status:previous},
-      {$set:{status,updatedAt:new Date()}})
-    if (!result.matchedCount) return res.status(409).json({error:'This booking changed. Refresh and review it again.'})
-    res.json({status})
+    const result = await collection.findOneAndUpdate({_id:new ObjectId(req.params.id),status:previous},
+      {$set:{status,updatedAt:new Date()}},{returnDocument:"after"})
+    if (!result) return res.status(409).json({error:'This booking changed. Refresh and review it again.'})
+    const emailStatus = previous === status ? 'unchanged' : await notify(result)
+    res.json({status,emailStatus})
   })
   return router
 }
