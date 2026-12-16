@@ -22,7 +22,7 @@ export const subtotal = (drinks,items = menu) => items.reduce((sum, item) =>
 
 export function venueTime(now = new Date()) {
   const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit',
+    timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit',
     hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
   }).formatToParts(now)
   const {year, month, day, hour, minute} = Object.fromEntries(parts.map(p => [p.type, p.value]))
@@ -36,5 +36,5 @@ export function scheduleError({packageId, date, time, guests}, now) {
   if (event.limit && guests > event.limit) return 'Social gatherings are limited to 25 guests.'
   if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
     !Number.isFinite(Date.parse(date)) || new Date(date).toISOString().slice(0,10) !== date ||
-    !times.includes(time) || date + 'T' + time <= venueTime(now)) return 'Choose a future date and time in Brooklyn.'
+    !times.includes(time) || date + 'T' + time <= venueTime(now)) return 'Choose a future date and time in Mumbai.'
 }

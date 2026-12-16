@@ -9,11 +9,11 @@ function Pass({event,date,time,guests,drinks}) {
   const {menu} = React.useContext(Catalog)
   return <aside className="pass">
     <h3>Event pass <span>✳</span></h3>
-    <p>Ettara Club HQ · Brooklyn, NY</p>
+    <p>Ettara Club HQ · Bandra West, Mumbai</p>
     <dl>
       <dt>Package</dt><dd>{event.name}</dd>
       <dt>Date</dt><dd>{date || 'Select date'}</dd>
-      <dt>Time</dt><dd>{timeLabel(time)} ET</dd>
+      <dt>Time</dt><dd>{timeLabel(time)} IST</dd>
       <dt>Guests</dt><dd>{guests || '—'}</dd>
     </dl>
     {menu.filter(item => drinks[item.id]).map(item => <p key={item.id}>{drinks[item.id].quantity} × {item.name} · {drinks[item.id].option}</p>)}
@@ -71,7 +71,7 @@ export default function Booking({details, setDetails, drinks, setDrinks, clear})
             </label>)}
           </fieldset>
           <label>Preferred date<input type="date" required min={venueTime().slice(0,10)} value={details.date} onChange={e => update({date:e.target.value})}/></label>
-          <label>Start time (ET)<select value={details.time} onChange={e => update({time:e.target.value})}>
+          <label>Start time (IST)<select value={details.time} onChange={e => update({time:e.target.value})}>
             {times.map(time => <option key={time} value={time}>{timeLabel(time)}</option>)}</select></label>
           <label>Guests<input type="number" required min="1" max={event.limit || 999} value={details.guests} onChange={e => update({guests:e.target.value === '' ? '' : Number(e.target.value)})}/></label>
         </div> : <div className="fields contact">

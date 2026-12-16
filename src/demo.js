@@ -10,7 +10,7 @@ export const sample = {
   events:guests.map(([name,packageId,status,guests],i) => ({
     _id:'DEMO-10'+i, name, packageId, status, guests,
     email:name.split(' ')[0].toLowerCase()+'@example.com',
-    date:'2027-02-'+(10+i), time:'19:00',
+    date:'2027-02-'+(10+i), time:'19:00',timeZone:'Asia/Kolkata',
     items:[{id:'nitro',option:'No foam',quantity:guests}],
     drinksUSD:12*guests, notes:i ? '' : 'Please keep one table together for the birthday group.'
   })),

@@ -59,7 +59,7 @@ export async function adminRouter(db, password) {
   router.get('/overview', async (req,res) => {
     const [events,members,subscribers,stories] = await Promise.all([
       bookings.find({}, {projection:{name:1,email:1,guests:1,date:1,time:1,packageId:1,
-        notes:1,status:1,items:1,drinksUSD:1,packageName:1}}).sort({_id:-1}).toArray(),
+        timeZone:1,notes:1,status:1,items:1,drinksUSD:1,packageName:1}}).sort({_id:-1}).toArray(),
       db.collection('accounts').find({}, {projection:{name:1,email:1,joinedAt:1}}).sort({joinedAt:-1}).toArray(),
       db.collection('members').find({}, {projection:{email:1,joinedAt:1}}).sort({joinedAt:-1}).toArray(),
       db.collection('stories').find({}, {projection:{accountId:0}}).sort({createdAt:-1}).toArray()

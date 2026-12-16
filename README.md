@@ -69,10 +69,10 @@ Sign out after use. The shared staff login uses a one-hour session stored in Mon
 
 ### Booking details
 
-- Guests can choose a package, preferred Brooklyn time, guest count and drink customizations. The private tasting link starts a Board Room request with a V60 flight. Masterclass requests go to the waitlist.
+- Guests can choose a package, preferred Mumbai time, guest count and drink customizations. The private tasting link starts a Board Room request with a V60 flight. Masterclass requests go to the waitlist.
 - The API saves event requests in `bookings` and newsletter email addresses in `members`. Use MongoDB Compass to review these collections locally. No guest records are listed publicly.
 - A reference confirms receipt only. Staff handle availability, package quotes and follow-up. The site does not collect payments or send email.
-- Review the sample Brooklyn venue details in `src/Landing.jsx` and the options, hours and USD menu prices in `shared/catalog.js` before launch.
+- Review the sample Mumbai venue details in `src/Landing.jsx` and the options, hours and USD menu prices in `shared/catalog.js` before launch.
 - Keep the database private, set up TLS and request throttling at your hosting provider, and publish your privacy and retention terms before collecting live guest details.
 
 ### Design

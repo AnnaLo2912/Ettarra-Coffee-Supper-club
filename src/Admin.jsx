@@ -7,6 +7,7 @@ import {CatalogEditor,defaults} from './Catalog'
 
 const statuses = {requested:'Pending',waitlisted:'Waitlisted',confirmed:'Confirmed',declined:'Declined'}
 const title = event => event.packageName || packages.find(p => p.id === event.packageId)?.name || event.packageId
+const eventTime = event => timeLabel(event.time) + (event.timeZone === 'Asia/Kolkata' ? ' IST' : ' ET (legacy)')
 const dateText = date => new Date(date).toLocaleDateString('en-US',{
   month:'short',day:'numeric',year:'numeric',timeZone:'UTC'
 })
@@ -30,7 +31,7 @@ function SignIn({login, busy, error}) {
   return <div className="staffEntry">
     <div className="staffPhoto"><span className="display">Ettara ✳ Staff</span></div>
     <form onSubmit={e => {e.preventDefault(); login(e.currentTarget.elements.password.value)}}>
-      <div className="eyebrow">Brooklyn HQ / Staff access</div>
+      <div className="eyebrow">Mumbai HQ / Staff access</div>
       <h1>Club <em>admin</em></h1>
       <p>Staff sign-in only. Use the shared password from the club owner. Member accounts don’t include admin access.</p>
       <label>Staff password<input name="password" type="password" autoComplete="current-password" required/></label>
@@ -50,7 +51,7 @@ function Ticket({event,save,busy}) {
     <p>Ref. {event._id}</p>
     <div className="ticketLine">
       <strong>{title(event)}</strong>
-      <p>{dateText(event.date)} · {timeLabel(event.time)} ET</p>
+      <p>{dateText(event.date)} · {eventTime(event)}</p>
       <p>{event.guests} {event.guests === 1 ? 'guest' : 'guests'}</p>
       {event.notes && <p className="staffNote">{event.notes}</p>}
     </div>
@@ -88,7 +89,7 @@ function Dashboard({records,save,refresh,busy,demo}) {
   const counts = {all:'All events',requested:'Pending',confirmed:'Confirmed',waitlisted:'Waitlist',members:'Members'}
   return <div className="staffDesk">
     <div className="staffTitle">
-      <div><div className="eyebrow">Ettara Coffee Super Club / Brooklyn HQ</div>
+      <div><div className="eyebrow">Ettara Coffee Super Club / Mumbai HQ</div>
         <h1>Club <em>admin</em></h1></div>
       <button disabled={busy} onClick={refresh}>{demo ? 'Reset demo' : 'Refresh'} ↻</button>
     </div>
@@ -116,7 +117,7 @@ function Dashboard({records,save,refresh,busy,demo}) {
             <div key={row._id} className="member"><div>{row.name && <p>{row.name}</p>}<a href={'mailto:' + encodeURIComponent(row.email).replace('%40','@')}>{row.email}</a></div><span>Joined {dateText(row.joinedAt)}</span></div> :
             <button key={row._id} className="bookingRow" aria-pressed={selected._id === row._id} onClick={() => setId(row._id)}>
               <span><strong>{row.name}</strong><small>{title(row)} · {row.guests} guests</small>
-                <small>{dateText(row.date)} · {timeLabel(row.time)} ET</small></span>
+                <small>{dateText(row.date)} · {eventTime(row)}</small></span>
               <span className={'tag ' + row.status}>{statuses[row.status]}</span>
             </button>)}
         </div>

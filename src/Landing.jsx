@@ -46,7 +46,7 @@ function CoffeeStamp() {
 export function Hero({start}) {
   return <section className="hero">
     <div className="headline">
-      <div className="eyebrow reveal"><span/> Coffee Super Club <b>✳</b> Brooklyn, NY</div>
+      <div className="eyebrow reveal"><span/> Coffee Super Club <b>✳</b> Bandra West, Mumbai</div>
       <h1 className="reveal">Brew<br/><em>The</em> Wild</h1>
       <p className="reveal">Ettara is a high-octane ritual for the hyper-caffeinated soul. We manage the vibes, you manage the moments.</p>
       <button className="pop reveal" onClick={() => start()}>Start booking <Arrow diagonal/></button>
@@ -55,7 +55,7 @@ export function Hero({start}) {
       <div className="sun"/><div className="stripes"/>
       <figure>
         <div className="photo"><img src="/images/cupping.jpg" alt="Two cups of latte art on a sunlit café table" fetchPriority="high"/></div>
-        <figcaption><span><strong className="display">Cupping Rituals</strong><small>Friday night &nbsp; / &nbsp; BK HQ</small></span><span className="barcode"/></figcaption>
+        <figcaption><span><strong className="display">Cupping Rituals</strong><small>Friday night &nbsp; / &nbsp; Bandra</small></span><span className="barcode"/></figcaption>
         <CoffeeStamp/>
       </figure>
       <svg className="squiggle" viewBox="0 0 180 82" aria-hidden="true"><path d="M5 64 43 18 56 58 97 13 110 52 151 8 170 43" fill="none" stroke="currentColor" strokeWidth="12"/></svg>
@@ -106,6 +106,6 @@ export function Footer() {
         <button disabled={status === 'Joining…'}>Subscribe <Arrow/></button></form>
       <div role="status">{status}</div>
     </div>
-    <div><Logo/><p>144 Wythe Ave<br/>Brooklyn, NY 11211</p><p>Mon–Sun / 8 AM – Midnight</p><a href="#home">Back to top ↑</a> · <a href="#admin">Club admin ↗</a></div>
+    <div><Logo/><p>Bandra West<br/>Mumbai, Maharashtra</p><p>Mon–Sun / 8 AM – Midnight</p><a href="#home">Back to top ↑</a> · <a href="#admin">Club admin ↗</a></div>
   </footer>
 }

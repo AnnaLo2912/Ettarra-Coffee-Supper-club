@@ -27,7 +27,7 @@ export function parseBooking(body, catalog = {menu,packages}) {
     items.push({id, name:item.name, quantity, option, unitPrice: item.price})
   }
   return {booking: {
-    packageId, packageName:catalog.packages.find(p => p.id === packageId).name,
+    timeZone:'Asia/Kolkata', packageId, packageName:catalog.packages.find(p => p.id === packageId).name,
     date, time, guests, items, drinksUSD: subtotal(drinks,catalog.menu),
     name: name.trim(), email, notes: notes.trim(),
     status: packageId === 'master' ? 'waitlisted' : 'requested', createdAt: new Date()

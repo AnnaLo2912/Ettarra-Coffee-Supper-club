@@ -27,10 +27,10 @@ test('rejects invalid packages, dates, guests, contacts and menu choices', () =>
     {drinks:{chai:{quantity:2,option:'unsupported'}}}
   ]) assert.ok(parseBooking({...valid,...bad}).error,JSON.stringify(bad))
 })
-test('uses New York time in both seasons and rejects past time slots', () => {
-  assert.equal(venueTime(new Date('2027-01-16T00:00Z')),'2027-01-15T19:00')
-  const now = new Date('2027-07-16T00:00Z')
+test('uses Mumbai time in both seasons and rejects past time slots', () => {
+  assert.equal(venueTime(new Date('2027-01-16T00:00Z')),'2027-01-16T05:30')
+  const now = new Date('2027-07-15T14:30Z')
   assert.equal(venueTime(now),'2027-07-15T20:00')
-  assert.ok(scheduleError({...valid,date:'2027-07-15'},now))
+  assert.ok(scheduleError({...valid,date:'2027-07-15',time:'20:00'},now))
   assert.equal(scheduleError({...valid,date:'2027-07-15',time:'21:00'},now),undefined)
 })

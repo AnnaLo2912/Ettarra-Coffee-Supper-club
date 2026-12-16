@@ -54,7 +54,7 @@ export default function Club({club,afterJoin = '#home'}) {
         <h1>{member ? 'My club' : login ? 'Welcome back' : 'Join the club'}</h1>
       </div>
       <form onSubmit={submit} className="clubForm">
-        <div className="eyebrow">Member access ✳ Brooklyn</div>
+        <div className="eyebrow">Member access ✳ Mumbai</div>
         {!ready ? <p>Checking membership…</p> : offline ?
           <>
             <p role="alert">We couldn’t reach the club. Please try again in a moment.</p>
