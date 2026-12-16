@@ -1,4 +1,5 @@
-.staff {min-height:100svh;background:radial-gradient(#ff6b4a55 1px,transparent 1.2px) 0 0/22px 22px,var(--cream)}
+.staff {min-height:100svh;background:var(--cream)}
+body:has(.staff)::after {display:none}
 .staffNav,.staffTitle,.staffTools,.member,.ticket .eyebrow {display:flex;align-items:center;justify-content:space-between;gap:16px}
 .staffNav {font-size:14px;text-transform:uppercase}
 .staffNav .join {border:0;margin:0}
@@ -10,11 +11,9 @@
 .staff button {font-size:14px}
 .staff button:not(:disabled):hover {box-shadow:4px 4px var(--ink);transform:translate(-2px,-2px)}
 .staffEntry,.records section,.ticket,.stats button {background:white;border:var(--line);box-shadow:5px 5px var(--ink)}
-.staffEntry {max-width:1050px;margin:3vh auto;display:grid;grid-template-columns:42% 58%;overflow:hidden}
-.staffPhoto {background:linear-gradient(0deg,#0a3d6277,transparent),url('/images/cupping.jpg') center/cover;display:grid;place-items:end start;padding:36px;border-right:var(--line)}
-.staffPhoto span {font-size:clamp(18px,2.2vw,35px);padding:14px;background:var(--lime);transform:rotate(-5deg);border:var(--line)}
+.staffEntry {max-width:560px;margin:3vh auto}
 .staffEntry form {padding:clamp(24px,4vw,64px);display:grid;gap:24px;min-width:0}
-.staffEntry h1 {margin:0;font-size:clamp(40px,5.2vw,76px)}
+.staffEntry h1 {margin:0;font-size:clamp(40px,5.2vw,58px)}
 .staffEntry form a,.ticket a,.member a {text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
 .demoBar,.staffMessage {padding:10px 5%;background:var(--ocean);color:white;text-align:center}
 .staffMessage {position:sticky;top:84px;z-index:2;background:var(--lime);color:var(--ink);border:var(--line);margin-bottom:16px}
@@ -55,8 +54,6 @@
   .rowList {max-height:340px}
   .stats {gap:10px}
   .stats button {padding:12px 8px;font-size:12px}
-  .staffEntry {grid-template-columns:1fr}
-  .staffPhoto {height:145px;border:0;border-bottom:var(--line);padding:22px}
 }
 @media(max-width:600px) {
   .staffNav {font-size:11px;gap:8px}

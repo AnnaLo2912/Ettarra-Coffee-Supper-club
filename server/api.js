@@ -4,13 +4,13 @@ import {communityRouter} from './community.js'
 import {readCatalog} from './catalog.js'
 import {cleanEmail, parseBooking, parseTasting} from './validation.js'
 
-export async function createApp(db, adminPassword = process.env.ADMIN_PASSWORD) {
+export async function createApp(db, signupCode = process.env.ADMIN_SIGNUP_CODE) {
   const app = express()
   const members = db.collection('members')
   await members.createIndex({email: 1}, {unique: true})
 
   app.use(express.json({limit: '16kb'}))
-  app.use('/api/admin', await adminRouter(db,adminPassword))
+  app.use('/api/admin', await adminRouter(db,signupCode))
   app.use('/api/community', await communityRouter(db))
   app.get('/api/catalog',async (req,res) => res.json(await readCatalog(db)))
   app.post('/api/tastings',async (req,res) => {

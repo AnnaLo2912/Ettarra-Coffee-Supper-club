@@ -27,16 +27,19 @@ async function request(path, method = 'GET', data) {
   return result
 }
 
-function SignIn({login, busy, error}) {
+function SignIn({login, busy, error, signup}) {
   return <div className="staffEntry">
-    <div className="staffPhoto"><span className="display">Ettara ✳ Staff</span></div>
-    <form onSubmit={e => {e.preventDefault(); login(e.currentTarget.elements.password.value)}}>
-      <div className="eyebrow">Mumbai HQ / Staff access</div>
-      <h1>Club <em>admin</em></h1>
-      <p>Staff sign-in only. Use the shared password from the club owner. Member accounts don’t include admin access.</p>
-      <label>Staff password<input name="password" type="password" autoComplete="current-password" required/></label>
+    <form onSubmit={e => {e.preventDefault(); login(Object.fromEntries(new FormData(e.currentTarget)))}}>
+      <div className="eyebrow">Mumbai HQ / Staff only</div>
+      <h1>Staff <em>{signup ? 'sign up' : 'login'}</em></h1>
+      {signup && <label>Invitation code from the club owner<input name="code" type="password" autoComplete="off" required/></label>}
+      <label>Staff email<input type="email" name="email" autoComplete="username" required/></label>
+      <label>{signup ? 'Choose a password (12–128 characters)' : 'Password'}
+        <input name="password" type="password" minLength={12} maxLength={128} autoComplete={signup ? 'new-password' : 'current-password'} required/>
+      </label>
       {error && <p role="alert">{error}</p>}
-      <button className="pop" disabled={busy}>{busy ? 'Connecting…' : 'Sign in'} <Arrow/></button>
+      <button className="pop" disabled={busy}>{busy ? 'Connecting…' : signup ? 'Create staff account' : 'Sign in'} <Arrow/></button>
+      <a href={signup ? '#admin' : '#admin-signup'}>{signup ? 'Already on staff? Sign in' : 'Have an invitation? Sign up'}</a>
       <a href="#admin-demo">Explore the demo with sample data ↗</a>
     </form>
   </div>
@@ -129,7 +132,7 @@ function Dashboard({records,save,refresh,busy,demo,tastingMode}) {
   </div>
 }
 
-export default function Admin({demo}) {
+export default function Admin({demo,signup}) {
   const [tab,setTab] = useState('Bookings & members')
   const [records,setRecords] = useState(null)
   const [busy,setBusy] = useState(true)
@@ -148,13 +151,14 @@ export default function Admin({demo}) {
     setRecords(demo ? {...(await import('./demo')).sample,stories:sampleStories,catalog:defaults} : await request('overview'))
   }
   useEffect(() => {run(load,true)},[])
-  const login = password => run(async () => {
-    await request('login','POST',{password})
+  const login = credentials => run(async () => {
+    await request(signup ? 'signup' : 'login','POST',credentials)
     await load()
   })
   const logout = () => run(async () => {
     await request('logout','POST',{})
     setRecords(null)
+    window.location.hash = 'admin'
   })
   const saveCatalog = draft => run(async () => {
     const catalog = demo ? draft : await request('catalog','PUT',draft)
@@ -203,7 +207,7 @@ export default function Admin({demo}) {
             <button disabled={busy} onClick={() => toggleStory(story)}>{story.hidden ? 'Restore' : 'Hide'}</button>
           </article>)}
         </section> : <Dashboard key={tab} tastingMode={tab === 'Tastings'} {...{records,save,busy,demo}} refresh={() => run(load)}/>}
-      </> : <SignIn {...{login,busy,error}}/>}
+      </> : <SignIn {...{login,busy,error,signup}}/>}
     </main>
   </div>
 }

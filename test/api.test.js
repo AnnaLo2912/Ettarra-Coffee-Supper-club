@@ -64,10 +64,15 @@ test('MongoDB handles member access, stories, staff updates and booking prices',
   const base = 'http://127.0.0.1:' + server.address().port + '/api/admin'
   assert.equal((await fetch(base + '/overview')).status,401)
   assert.equal((await send('admin/login',{password:'incorrect'})).status,401)
-  const login = await send('admin/login',{password})
+  const staff = {email,password:randomUUID()}
+  assert.equal((await send('admin/login',details)).status,401)
+  assert.equal((await send('admin/signup',{...staff,code:randomUUID()})).status,403)
+  assert.equal((await send('admin/signup',{...staff,code:password})).status,201)
+  assert.equal((await send('admin/signup',{...staff,email:'other@example.org',code:password})).status,409)
+  const login = await send('admin/login',staff)
   assert.equal(login.status,200)
   const cookie = login.headers.get('set-cookie').split(';')[0]
-  const other = (await createApp(db,password)).listen(0,'127.0.0.1')
+  const other = (await createApp(db,'')).listen(0,'127.0.0.1')
   await once(other,'listening')
   t.after(() => other.close())
   const secondOverview = () => fetch('http://127.0.0.1:' + other.address().port + '/api/admin/overview',{headers:{cookie}})

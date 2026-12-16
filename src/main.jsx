@@ -45,8 +45,8 @@ function App() {
     setDetails({...details,packageId})
     location.hash = 'booking'
   }
-  if (hash === '#admin' || hash === '#admin-demo')
-    return <Admin key={hash} demo={hash === '#admin-demo'}/>
+  if (hash === '#admin' || hash === '#admin-signup' || hash === '#admin-demo')
+    return <Admin key={hash} signup={hash === '#admin-signup'} demo={hash === '#admin-demo'}/>
   return <Catalog.Provider value={catalog}><div id="home">
     <Header member={club.member}/>
     <main>{hash === '#tastings' ? <Tastings member={club.member}/> :

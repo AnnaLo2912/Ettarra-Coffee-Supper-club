@@ -1,14 +1,20 @@
 import {Router} from 'express'
-import {createHash, randomBytes, timingSafeEqual} from 'node:crypto'
+import {createHash, randomBytes, timingSafeEqual, scrypt} from 'node:crypto'
 import {ObjectId} from 'mongodb'
 import {parseCatalog,readCatalog} from './catalog.js'
 
+import {promisify} from 'node:util'
+import {cleanEmail} from './validation.js'
+
+const derive = promisify(scrypt)
 const digest = text => createHash('sha256').update(text).digest()
 const lifetime = 60 * 60 * 1000
 const cookieName = 'ettara_staff'
 
-export async function adminRouter(db, password) {
+export async function adminRouter(db, signupCode) {
   const router = Router()
+  const accounts = db.collection('staffAccounts')
+  await accounts.createIndex({email:1},{unique:true})
   const sessions = db.collection('staffSessions')
   await sessions.createIndex({expiresAt:1},{expireAfterSeconds:0})
   const attempts = new Map()
@@ -16,8 +22,6 @@ export async function adminRouter(db, password) {
 
   router.use((req, res, next) => {
     res.set('Cache-Control', 'no-store')
-    if (!password || password.length < 16)
-      return res.status(503).json({error:'Staff sign-in is temporarily unavailable.'})
     if (req.method !== 'GET' && !req.is('application/json'))
       return res.status(415).json({error:'Expected JSON.'})
     const token = req.headers.cookie?.split(/; */).find(c => c.startsWith(cookieName + '='))?.slice(cookieName.length + 1)
@@ -25,23 +29,48 @@ export async function adminRouter(db, password) {
     next()
   })
 
-  router.post('/login', async (req,res) => {
+  router.post(['/login','/signup'], async (req,res) => {
     for (const [ip, entry] of attempts) if (entry.until <= Date.now()) attempts.delete(ip)
     const entry = attempts.get(req.ip) || {count:0, until:Date.now() + 60000}
     if (entry.count >= 6) return res.status(429).json({error:'Wait a minute before trying again.'})
-    const value = req.body?.password
-    if (typeof value !== 'string' || !timingSafeEqual(digest(value),digest(password))) {
+    const signup = req.path === '/signup'
+    const email = cleanEmail(req.body?.email)
+    const {password,code} = req.body || {}
+    function reject(message, status = 401) {
       entry.count++
       attempts.set(req.ip,entry)
-      return res.status(401).json({error:'Incorrect staff password.'})
+      return res.status(status).json({error:message})
+    }
+    if (!email || typeof password !== 'string' || password.length < 12 || password.length > 128)
+      return reject('Use a staff email and a password of 12–128 characters.')
+    let account
+    if (signup) {
+      if (!signupCode || signupCode.length < 16)
+        return reject('Staff registration is closed. Ask the owner for an invitation.',403)
+      if (typeof code !== 'string' || !timingSafeEqual(digest(code),digest(signupCode)))
+        return reject('Invalid staff invitation.',403)
+      if (password === code) return reject('Choose a personal password different from the invitation.',400)
+      const salt = randomBytes(16).toString('hex')
+      const hash = (await derive(password,salt,64)).toString('hex')
+      // A unique key makes simultaneous uses of one invitation atomic.
+      account = {_id:digest(code).toString('hex'),email,salt,hash,createdAt:new Date()}
+      try {await accounts.insertOne(account)} catch (err) {
+        if (err.code === 11000) return reject('Email or invitation already used. Sign in or ask the owner for help.',409)
+        throw err
+      }
+    } else {
+      account = await accounts.findOne({email})
+      const hash = await derive(password,account?.salt || randomBytes(16),64)
+      if (!account || !timingSafeEqual(hash,Buffer.from(account.hash,'hex')))
+        return reject('Incorrect staff email or password.')
     }
     attempts.delete(req.ip)
     if (req.staffId) await sessions.deleteOne({_id:req.staffId})
     const id = randomBytes(32).toString('hex')
-    await sessions.insertOne({_id:digest(id).toString('hex'),expiresAt:new Date(Date.now()+lifetime)})
+    await sessions.insertOne({accountId:account._id,_id:digest(id).toString('hex'),expiresAt:new Date(Date.now()+lifetime)})
     res.cookie(cookieName,id,{path:'/api/admin',httpOnly:true,sameSite:'strict',
       secure:req.secure || process.env.NODE_ENV === 'production',maxAge:lifetime})
-    res.json({signedIn:true})
+    res.status(signup ? 201 : 200).json({signedIn:true})
   })
 
   router.post('/logout',async (req,res) => {
@@ -51,7 +80,7 @@ export async function adminRouter(db, password) {
   })
 
   router.use(async (req,res,next) => {
-    if (!req.staffId || !await sessions.findOne({_id:req.staffId,expiresAt:{$gt:new Date()}}))
+    if (!req.staffId || !await sessions.findOne({accountId:{$exists:true},_id:req.staffId,expiresAt:{$gt:new Date()}}))
       return res.status(401).json({error:'Please sign in to the club dashboard.'})
     next()
   })

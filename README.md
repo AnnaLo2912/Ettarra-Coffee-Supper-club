@@ -12,7 +12,7 @@ Deploy the repository root. `vercel.json` builds the Vite frontend in `dist` and
 In Vercel → Project Settings → Environment Variables, set these server-only values for the deployment environment and redeploy after changes.
 
 - `MONGODB_URI` connects to a hosted database accessible from Vercel. Include the database name and use a database account with read/write and index permissions. Localhost on Vercel cannot reach a developer laptop.
-- `ADMIN_PASSWORD` is the staff password, at least 16 characters. Keep both settings private and never prefix them with `VITE_`.
+- `ADMIN_SIGNUP_CODE` is a single-use invitation, at least 16 characters. Keep both settings private and never prefix them with `VITE_`.
 
 Check `/api/community/me` while signed out. A working deployment returns HTTP 200 with `{"member":null}`. The membership form is at `/#club`. If the API returns 503, inspect the function logs and verify the database configuration and network access. Keep preview deployments on a separate database when testing writes.
 
@@ -57,15 +57,16 @@ The development server adds three labeled examples to MongoDB on first startup. 
 
 Open [the demo](http://localhost:5173/#admin-demo) with the frontend running. Sample changes disappear when you leave or reset the demo.
 
-For real data, set a unique `ADMIN_PASSWORD` of at least 16 characters in the server's private `.env`, restart `npm run dev`, then open [Club admin](http://localhost:3000/#admin). Use the password to sign in. Search by booking reference, select a request, choose the status and save. Contact guests separately. Status changes do not send emails, check conflicts or process payments.
+Set a random, private `ADMIN_SIGNUP_CODE` (at least 16 characters) on the server. Restart locally or redeploy on Vercel. Open [Staff sign up](http://localhost:3000/#admin-signup), supply the invitation, staff email and a new personal password (12–128 characters). One account can use each code. Remove the code after registration or replace it with a fresh random value for the next staff member. Existing staff use [Staff login](http://localhost:3000/#admin) with email and password. The old shared password is retired.
 
 Select **Admin ↗** in the main navigation or expand the mobile menu. Member credentials cannot grant staff access.
 
 - **Bookings & members** includes a **Members** view for accounts. Select **Mailing list** within it to see subscribers.
+- **Tastings** lists private sessions from [Private tastings](http://localhost:3000/#tastings), stored separately in MongoDB.
 - **Stories** lets staff hide or restore posts, including the sample stories.
 - **Events & menu** edits the existing package and drink names, descriptions and whole-dollar drink prices. Save and revisit the site to see changes. Existing bookings retain their original totals. Capacity, waitlist rules, drink options and times remain defined in `shared/catalog.js`.
 
-Sign out after use. The shared staff login uses a one-hour session stored in MongoDB so separate function instances can handle a visit. Use HTTPS and set `NODE_ENV=production` in deployment.
+Sign out after use. The staff login uses a one-hour session stored in MongoDB so separate function instances can handle a visit. Use HTTPS and set `NODE_ENV=production` in deployment.
 
 ### Booking details
 
